@@ -2,6 +2,7 @@ using ComboKnight.Core.Combat;
 using ComboKnight.Core.Data;
 using ComboKnight.Core.Generation;
 using ComboKnight.Core.Model;
+using ComboKnight.Game.Chat;
 using Godot;
 
 namespace ComboKnight.Game;
@@ -31,6 +32,8 @@ public partial class BattleScreen : Control
     private readonly Button _newEnemy = new() { Text = "Yeni Rakip" };
     private readonly Button _fight = new() { Text = "SAVAŞ!", CustomMinimumSize = new Vector2(160, 0) };
     private readonly Button _wipe = new() { Text = "Kaydı Sil" };
+    private readonly Button _menu = new() { Text = "◀ Menü" };
+    private readonly Button _askClaude = new() { Text = "Claude [F1]", TooltipText = "Claude ile sohbet. Savaştan sonra basarsan savaşı yorumlar." };
     private readonly Label _status = new();
     private readonly CharacterPanel _left = new();
     private readonly CharacterPanel _right = new();
@@ -45,38 +48,46 @@ public partial class BattleScreen : Control
 
     public override void _Ready()
     {
-        _db = GodotStorage.LoadDatabase();
-        _codex = ComboCodex.FromJson(GodotStorage.Read(GodotStorage.CodexPath) ?? "");
-        _progress = Progress.FromJson(GodotStorage.Read(GodotStorage.ProgressPath));
+        GameSession.LoadFromDisk();
+        GameSession.Screen = "Savaş ekranı";
+        GameSession.ClearLog();
+        _db = GameSession.EnsureDatabase();
+        _codex = GameSession.Codex;
+        _progress = GameSession.Progress;
+        if (ChatOverlay.Instance is { } chat) chat.ShowFloatingButton = false;
 
         BuildUi();
-        Log("[color=#f4d03f]Combo Knight prototipine hoş geldin![/color] Slotların üzerine gelerek parçaları incele. Kombolar gizli: yapında ilk kez oluştuklarında kodekse yazılır.");
+        Log("[color=#f4d03f]Combo Knight prototipine hoş geldin![/color] Slotların üzerine gelerek parçaları incele. Kombolar gizli: yapında ilk kez oluştuklarında kodekse yazılır. Takılırsan F1 ile Claude'a sor.");
 
         _seed.Text = _progress.Seed.ToString();
-        var saved = GodotStorage.Read(GodotStorage.PlayerPath);
-        _player = saved is not null ? CharacterBuild.FromJson(saved) : NewPlayer(_db.Archetypes[0], 1);
+        if (GameSession.Player is { } saved)
+        {
+            _player = saved;
+        }
+        else
+        {
+            var archIdx = Math.Max(0, _db.Archetypes.ToList().FindIndex(a => a.Id == GameSession.PendingArchetype));
+            _playerArch.Select(archIdx);
+            _player = NewPlayer(_db.Archetypes[archIdx], 1);
+            GameSession.PendingArchetype = null;
+            SavePlayer();
+        }
         GenerateEnemy();
         RefreshAll();
-        RunDevArgs();
+        _ = DevArgs.Run(this, args =>
+        {
+            if (args.Contains("--autofight"))
+            {
+                _speed.Select(Speeds.Length - 1);
+                OnFightPressed();
+            }
+            if (args.Contains("--chat-demo")) ChatOverlay.Instance?.ShowDemo();
+        });
     }
 
-    /// <summary>
-    /// Geliştirici argümanları (Godot'ta "--" sonrasına yazılır):
-    /// --autofight : anında bir savaş oynatır.  --screenshot=yol.png : birkaç kare sonra ekran görüntüsü alıp çıkar.
-    /// </summary>
-    private async void RunDevArgs()
+    public override void _ExitTree()
     {
-        var args = OS.GetCmdlineUserArgs();
-        if (args.Contains("--autofight"))
-        {
-            _speed.Select(Speeds.Length - 1);
-            OnFightPressed();
-        }
-        var shot = args.FirstOrDefault(a => a.StartsWith("--screenshot="))?.Split('=', 2)[1];
-        if (shot is null) return;
-        for (var i = 0; i < 10; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        GetViewport().GetTexture().GetImage().SavePng(shot);
-        GetTree().Quit();
+        if (ChatOverlay.Instance is { } chat) chat.ShowFloatingButton = true;
     }
 
     // ------------------------------------------------------------------ UI kurulumu
@@ -97,7 +108,7 @@ public partial class BattleScreen : Control
         margin.AddChild(root);
 
         // Üst çubuk
-        var bar = new HBoxContainer();
+        var bar = new HBoxContainer { Theme = new Theme { DefaultFontSize = 15 } };
         bar.AddThemeConstantOverride("separation", 8);
         root.AddChild(bar);
 
@@ -106,6 +117,8 @@ public partial class BattleScreen : Control
         foreach (var a in _db.Archetypes) _enemyArch.AddItem(a.Name);
         foreach (var (label, _) in Speeds) _speed.AddItem(label);
 
+        bar.AddChild(_menu);
+        bar.AddChild(new VSeparator());
         bar.AddChild(new Label { Text = "Arketip:" });
         bar.AddChild(_playerArch);
         bar.AddChild(_newPlayer);
@@ -122,7 +135,11 @@ public partial class BattleScreen : Control
         _status.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _status.HorizontalAlignment = HorizontalAlignment.Right;
         bar.AddChild(_status);
+        bar.AddChild(_askClaude);
         bar.AddChild(_wipe);
+        _askClaude.FocusMode = FocusModeEnum.None;
+        _askClaude.AddThemeStyleboxOverride("normal", UiStyle.Box(new Color("#1b2631"), new Color("#d4ac0d")));
+        _askClaude.AddThemeStyleboxOverride("hover", UiStyle.Box(new Color("#212f3d"), new Color("#f4d03f")));
 
         _fight.AddThemeFontSizeOverride("font_size", 18);
         _fight.AddThemeStyleboxOverride("normal", UiStyle.Box(new Color("#7b241c"), new Color("#f4d03f")));
@@ -163,11 +180,19 @@ public partial class BattleScreen : Control
             RefreshAll();
         };
         _fight.Pressed += OnFightPressed;
+        _menu.Pressed += () => GetTree().ChangeSceneToFile("res://scenes/Main.tscn");
+        _askClaude.Pressed += () =>
+        {
+            if (_phase == Phase.Finished)
+                ChatOverlay.Instance?.Ask("Son savaşı kısaca yorumla: neden bu sonuç çıktı ve yapımda neyi değiştirmeliyim?");
+            else
+                ChatOverlay.Instance?.Toggle();
+        };
         _wipe.Pressed += () =>
         {
-            foreach (var p in new[] { GodotStorage.PlayerPath, GodotStorage.CodexPath, GodotStorage.ProgressPath }) GodotStorage.Delete(p);
-            _codex = new();
-            _progress = new();
+            GameSession.WipeSave();
+            _codex = GameSession.Codex;
+            _progress = GameSession.Progress;
             _seed.Text = "1";
             _player = NewPlayer(_db.Archetypes[_playerArch.Selected], 1);
             GenerateEnemy();
@@ -367,8 +392,17 @@ public partial class BattleScreen : Control
 
     // ------------------------------------------------------------------ görüntü
 
+    private void SyncSession()
+    {
+        GameSession.Player = _player;
+        GameSession.Enemy = _enemy;
+        GameSession.Codex = _codex;
+        GameSession.Progress = _progress;
+    }
+
     private void RefreshAll()
     {
+        SyncSession();
         RefreshPanels();
         RefreshCodex();
         _status.Text = StatusText();
@@ -393,19 +427,24 @@ public partial class BattleScreen : Control
         }
     }
 
-    private string StatusText() => $"Sv {_player.Level}   Galibiyet {_progress.Wins} / Mağlubiyet {_progress.Losses}";
+    private string StatusText() => $"Sv {_player.Level} · {_progress.Wins}G / {_progress.Losses}M";
 
     private void SetControlsEnabled(bool on)
     {
-        foreach (var b in new BaseButton[] { _newPlayer, _newEnemy, _fight, _wipe, _playerArch, _enemyArch }) b.Disabled = !on;
+        foreach (var b in new BaseButton[] { _newPlayer, _newEnemy, _fight, _wipe, _menu, _playerArch, _enemyArch }) b.Disabled = !on;
         _seed.Editable = on;
     }
 
     private void SavePlayer()
     {
+        SyncSession();
         GodotStorage.Write(GodotStorage.PlayerPath, _player.ToJson());
         GodotStorage.Write(GodotStorage.ProgressPath, _progress.ToJson());
     }
 
-    private void Log(string bbcode) => _log.AppendText(bbcode + "\n");
+    private void Log(string bbcode)
+    {
+        _log.AppendText(bbcode + "\n");
+        GameSession.AddLog(bbcode);
+    }
 }

@@ -10,4 +10,7 @@
     <!-- Test projesi ayrı derlenir. -->
     <Compile Remove="tests/**" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Anthropic" Version="13.23.0" />
+  </ItemGroup>
 </Project>
