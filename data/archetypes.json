@@ -1,0 +1,17 @@
+// NPC arketipleri. classWeights: sınıf seçme ağırlığı. regionPurity: bölgede aynı sınıfı tekrar seçme olasılığı (kombo avcılığı).
+[
+  { "id": "brute", "name": "Barbar", "classWeights": { "Str": 0.75, "Agi": 0.15, "Int": 0.10 },
+    "preferredTags": ["berserk"], "tagAffinity": 4, "regionPurity": 0.6 },
+  { "id": "juggernaut", "name": "Kale Muhafızı", "classWeights": { "Str": 0.8, "Int": 0.2 },
+    "preferredTags": ["heavy"], "tagAffinity": 4, "regionPurity": 0.8 },
+  { "id": "assassin", "name": "Suikastçı", "classWeights": { "Agi": 0.8, "Str": 0.1, "Int": 0.1 },
+    "preferredTags": ["shadow"], "tagAffinity": 3, "regionPurity": 0.6 },
+  { "id": "poisoner", "name": "Zehirci", "classWeights": { "Agi": 0.6, "Int": 0.3, "Str": 0.1 },
+    "preferredTags": ["poison"], "tagAffinity": 5, "regionPurity": 0.4 },
+  { "id": "necromancer", "name": "Nekromanser", "classWeights": { "Int": 0.85, "Agi": 0.1, "Str": 0.05 },
+    "preferredTags": ["undead"], "tagAffinity": 5, "regionPurity": 0.7 },
+  { "id": "mage", "name": "Büyücü", "classWeights": { "Int": 0.8, "Agi": 0.2 },
+    "preferredTags": ["arcane"], "tagAffinity": 4, "regionPurity": 0.6 },
+  { "id": "wanderer", "name": "Gezgin", "classWeights": { "Str": 1, "Agi": 1, "Int": 1 },
+    "preferredTags": [], "tagAffinity": 1, "regionPurity": 0.0 }
+]

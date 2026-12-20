@@ -1,0 +1,111 @@
+// Parça tanımları. Stats: seviye 1 / Sıradan değerleri (seviye ve nadirlik çarpanı uygulanır).
+// Part: Head | Torso | Arm | Leg  (Arm/Leg hem sol hem sağ bölgeye takılabilir)
+// Effect Kind: Damage | Heal | Shield | Poison | Stun | Summon
+// Target: FrontEnemy | RandomEnemy | LowestHpEnemy | AllEnemies | Self | LowestHpAlly
+[
+  // ============================ STR ============================
+  { "id": "str_iron_helm", "name": "Demir Miğfer", "class": "Str", "part": "Head", "tags": ["heavy"],
+    "stats": { "MaxHp": 25, "Armor": 4, "Power": 1 },
+    "ability": { "name": "Kafa Atma", "cooldown": 4, "effects": [
+      { "kind": "Damage", "scaleStat": "Power", "scale": 1.3 },
+      { "kind": "Stun", "chance": 0.3 } ] } },
+  { "id": "str_horned_helm", "name": "Boynuzlu Miğfer", "class": "Str", "part": "Head", "tags": ["berserk"],
+    "stats": { "MaxHp": 15, "Power": 3 },
+    "ability": { "name": "Savaş Çığlığı", "cooldown": 5, "effects": [
+      { "kind": "Shield", "target": "Self", "scaleStat": "Power", "scale": 1.5 } ] } },
+  { "id": "str_plate", "name": "Levha Zırh", "class": "Str", "part": "Torso", "tags": ["heavy"],
+    "stats": { "MaxHp": 40, "Armor": 6, "Power": 2 },
+    "ability": { "name": "Kalkan Duvarı", "cooldown": 6, "effects": [
+      { "kind": "Shield", "target": "Self", "scaleStat": "Power", "scale": 2.5 } ] } },
+  { "id": "str_berserker_harness", "name": "Öfke Koşumu", "class": "Str", "part": "Torso", "tags": ["berserk"],
+    "stats": { "MaxHp": 20, "Power": 5 },
+    "ability": { "name": "Kan Hırsı", "cooldown": 4, "effects": [
+      { "kind": "Damage", "scaleStat": "Power", "scale": 1.6 } ] } },
+  { "id": "str_gauntlet", "name": "Ağır Eldiven", "class": "Str", "part": "Arm", "tags": ["heavy"],
+    "stats": { "Power": 4, "Armor": 2 },
+    "ability": { "name": "Ezici Darbe", "cooldown": 3, "effects": [
+      { "kind": "Damage", "scaleStat": "Power", "scale": 1.5 } ] } },
+  { "id": "str_cleaver_bracer", "name": "Satır Bileklik", "class": "Str", "part": "Arm", "tags": ["berserk"],
+    "stats": { "Power": 4 },
+    "ability": { "name": "Yarma", "cooldown": 4, "effects": [
+      { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Power", "scale": 0.8 } ] } },
+  { "id": "str_greaves", "name": "Demir Dizlik", "class": "Str", "part": "Leg", "tags": ["heavy"],
+    "stats": { "MaxHp": 20, "Armor": 3, "Power": 1 },
+    "ability": { "name": "Sağlam Duruş", "cooldown": 4, "effects": [
+      { "kind": "Shield", "target": "Self", "scaleStat": "Power", "scale": 1.2 } ] } },
+  { "id": "str_war_boots", "name": "Savaş Çizmesi", "class": "Str", "part": "Leg", "tags": ["berserk"],
+    "stats": { "MaxHp": 15, "Power": 2, "Speed": 3 },
+    "ability": { "name": "Hücum", "cooldown": 3, "effects": [
+      { "kind": "Damage", "scaleStat": "Power", "scale": 1.2 } ] } },
+
+  // ============================ AGI ============================
+  { "id": "agi_hood", "name": "Gölge Başlık", "class": "Agi", "part": "Head", "tags": ["shadow"],
+    "stats": { "Speed": 4, "Crit": 0.03 },
+    "ability": { "name": "Zayıf Nokta", "cooldown": 3, "effects": [
+      { "kind": "Damage", "target": "LowestHpEnemy", "scaleStat": "Power", "scale": 1.4 } ] } },
+  { "id": "agi_mask", "name": "Zehirci Maskesi", "class": "Agi", "part": "Head", "tags": ["poison"],
+    "stats": { "Power": 2, "Speed": 2 },
+    "ability": { "name": "Zehir Bulutu", "cooldown": 5, "effects": [
+      { "kind": "Poison", "target": "AllEnemies", "scaleStat": "Power", "scale": 0.5, "duration": 3 } ] } },
+  { "id": "agi_leather", "name": "Deri Yelek", "class": "Agi", "part": "Torso", "tags": ["shadow"],
+    "stats": { "MaxHp": 20, "Speed": 6, "Crit": 0.02 },
+    "ability": { "name": "Kaçınma", "cooldown": 4, "effects": [
+      { "kind": "Shield", "target": "Self", "scaleStat": "Power", "scale": 1.0 } ] } },
+  { "id": "agi_bandolier", "name": "Hançer Kemeri", "class": "Agi", "part": "Torso", "tags": ["poison"],
+    "stats": { "Power": 4, "Crit": 0.02 },
+    "ability": { "name": "Hançer Yağmuru", "cooldown": 4, "effects": [
+      { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Power", "scale": 0.6 } ] } },
+  { "id": "agi_dagger_sleeve", "name": "Hançer Kolluğu", "class": "Agi", "part": "Arm", "tags": ["poison"],
+    "stats": { "Power": 3, "Crit": 0.02 },
+    "ability": { "name": "Zehirli Hançer", "cooldown": 3, "effects": [
+      { "kind": "Damage", "scaleStat": "Power", "scale": 0.8 },
+      { "kind": "Poison", "scaleStat": "Power", "scale": 0.45, "duration": 3 } ] } },
+  { "id": "agi_bow_bracer", "name": "Okçu Kolluğu", "class": "Agi", "part": "Arm", "tags": ["ranged"],
+    "stats": { "Power": 3, "Speed": 3 },
+    "ability": { "name": "Nişanlı Atış", "cooldown": 2, "effects": [
+      { "kind": "Damage", "target": "RandomEnemy", "scaleStat": "Power", "scale": 1.3 } ] } },
+  { "id": "agi_swift_boots", "name": "Rüzgar Çizmesi", "class": "Agi", "part": "Leg", "tags": ["shadow"],
+    "stats": { "Speed": 8 },
+    "ability": { "name": "Ani Atılma", "cooldown": 2, "effects": [
+      { "kind": "Damage", "scaleStat": "Power", "scale": 1.1 } ] } },
+  { "id": "agi_trap_greaves", "name": "Tuzakçı Tozluk", "class": "Agi", "part": "Leg", "tags": ["ranged"],
+    "stats": { "Power": 1, "Speed": 4 },
+    "ability": { "name": "Kapan", "cooldown": 5, "effects": [
+      { "kind": "Damage", "scaleStat": "Power", "scale": 0.6 },
+      { "kind": "Stun", "chance": 0.5 } ] } },
+
+  // ============================ INT ============================
+  { "id": "int_skull_crown", "name": "Kafatası Tacı", "class": "Int", "part": "Head", "tags": ["undead"],
+    "stats": { "Spell": 3, "Ward": 2 },
+    "ability": { "name": "Ölü Çağır", "cooldown": 4, "initialCooldown": 1, "effects": [
+      { "kind": "Summon", "summon": { "name": "İskelet", "hpScale": 1.3, "powerScale": 0.35, "speed": 90, "count": 1, "maxAlive": 2 } } ] } },
+  { "id": "int_circlet", "name": "Bilge Diademi", "class": "Int", "part": "Head", "tags": ["arcane"],
+    "stats": { "Spell": 5, "Ward": 3 },
+    "ability": { "name": "Ateş Topu", "cooldown": 3, "effects": [
+      { "kind": "Damage", "scaleStat": "Spell", "scale": 1.4 } ] } },
+  { "id": "int_grave_robe", "name": "Mezar Cübbesi", "class": "Int", "part": "Torso", "tags": ["undead"],
+    "stats": { "MaxHp": 20, "Spell": 3, "Ward": 2 },
+    "ability": { "name": "Kemik Zırh", "cooldown": 5, "effects": [
+      { "kind": "Shield", "target": "Self", "scaleStat": "Spell", "scale": 1.5 } ] } },
+  { "id": "int_arcane_robe", "name": "Ark Cüppesi", "class": "Int", "part": "Torso", "tags": ["arcane"],
+    "stats": { "Spell": 6, "Ward": 4 },
+    "ability": { "name": "Zincir Şimşek", "cooldown": 4, "effects": [
+      { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Spell", "scale": 0.7 } ] } },
+  { "id": "int_bone_bracer", "name": "Kemik Asa Kolluğu", "class": "Int", "part": "Arm", "tags": ["undead"],
+    "stats": { "Spell": 3 },
+    "ability": { "name": "Ruh Emme", "cooldown": 3, "effects": [
+      { "kind": "Damage", "scaleStat": "Spell", "scale": 1.0 },
+      { "kind": "Heal", "target": "Self", "scaleStat": "Spell", "scale": 0.5 } ] } },
+  { "id": "int_rune_bracer", "name": "Rün Bilekliği", "class": "Int", "part": "Arm", "tags": ["arcane"],
+    "stats": { "Spell": 3, "Ward": 2 },
+    "ability": { "name": "Büyü Oku", "cooldown": 2, "effects": [
+      { "kind": "Damage", "target": "RandomEnemy", "scaleStat": "Spell", "scale": 1.1 } ] } },
+  { "id": "int_ghoul_wraps", "name": "Gulyabani Sargısı", "class": "Int", "part": "Leg", "tags": ["undead"],
+    "stats": { "MaxHp": 15, "Spell": 2 },
+    "ability": { "name": "Mezar Kazıcı", "cooldown": 6, "effects": [
+      { "kind": "Summon", "summon": { "name": "Gulyabani", "hpScale": 2.5, "powerScale": 0.3, "speed": 80, "count": 1, "maxAlive": 1 } } ] } },
+  { "id": "int_mystic_sandals", "name": "Mistik Sandalet", "class": "Int", "part": "Leg", "tags": ["arcane"],
+    "stats": { "Spell": 2, "Speed": 3, "Ward": 2 },
+    "ability": { "name": "Şifa Işığı", "cooldown": 4, "effects": [
+      { "kind": "Heal", "target": "LowestHpAlly", "scaleStat": "Spell", "scale": 1.2 } ] } }
+]
