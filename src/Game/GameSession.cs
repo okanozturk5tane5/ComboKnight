@@ -35,6 +35,8 @@ public static partial class GameSession
         Progress = Progress.FromJson(GodotStorage.Read(GodotStorage.ProgressPath));
         var saved = GodotStorage.Read(GodotStorage.PlayerPath);
         Player = saved is null ? null : CharacterBuild.FromJson(saved);
+        // İçerik değiştiyse (ör. parça kimlikleri yeniden adlandırıldı) eski karakter yüklenemez: yeni karakterle başla.
+        if (Player is not null && Player.Equipped().Any(e => !Db!.Pieces.ContainsKey(e.Piece.DefId))) Player = null;
     }
 
     public static void WipeSave()

@@ -76,6 +76,8 @@ public sealed record ComboCondition
     /// <summary>RegionAllClasses için: bölgedeki 3 sınıfın tam olarak bu küme olması gerekir.</summary>
     public List<PieceClass>? Classes { get; init; }
     public string? Tag { get; init; }
+    /// <summary>RegionHasTags için: bölgede bu etiketlerin her biri bulunmalı.</summary>
+    public List<string>? Tags { get; init; }
     public int Count { get; init; }
 }
 

@@ -37,13 +37,13 @@ public sealed class CombatUnit
     public double Gauge { get; set; }
     public bool Stunned { get; set; }
     public List<PoisonState> Poisons { get; } = new();
-    /// <summary>"İtiraf": savunmadaki azalma oranı ve kalan kendi turu.</summary>
+    /// <summary>"Zayıf nokta": savunmadaki azalma oranı ve kalan kendi turu.</summary>
     public double Exposed { get; set; }
     public int ExposedTurns { get; set; }
-    /// <summary>Hafıza Yiyici: yutulan anı sayısı (savaşta düşen birimler).</summary>
-    public int Memories { get; set; }
-    /// <summary>Sönük Güneş Rahibi: biriken karanlık yığını.</summary>
-    public int Darkness { get; set; }
+    /// <summary>Gen Örnekleyici: toplanan gen örneği sayısı (savaşta düşen birimler).</summary>
+    public int Samples { get; set; }
+    /// <summary>Spor Patlaması: biriken spor yığını.</summary>
+    public int Spores { get; set; }
 
     public bool Alive => Hp > 0;
     public double MaxHp => Stats[StatType.MaxHp];

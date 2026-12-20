@@ -1,284 +1,280 @@
 // Parça tanımları. Stats: seviye 1 / Sıradan değerleri (seviye ve nadirlik çarpanı uygulanır).
 // Part: Head | Torso | Arm | Leg  (Arm/Leg hem sol hem sağ bölgeye takılabilir)
-// Class: Str | Dex | Int | Faith | Memory
+// Class: Str | Dex | Int | Photosynthesis | Symbiosis
+// Her parçada köken etiketi var: "bio" (Habitatçı, yeşil gezegen) ya da "mech" (Cyborg, sanayi gezegeni).
 // Effect Kind: Damage | Heal | Shield | Poison | Stun | Summon | Bleed | Expose | Delay | Haste | Mimic
-//   Bleed: fiziksel süreli hasar · Expose: savunmayı Scale oranında düşürür (Duration tur)
-//   Delay/Haste: hamle göstergesini Scale × 1000 geri/ileri alır · Mimic: rakibin bir yeteneğini kopyalar
-//   chance < 1 olan hasar/etki "arıza" yapabilir (kadim teknoloji)
-// Etiketler: heavy berserk inquisitor mercenary · shadow poison ranged relic exile · undead arcane · dusk pilgrim · devourer echo
-// Target: FrontEnemy | RandomEnemy | LowestHpEnemy | AllEnemies | Self | LowestHpAlly
+//   Bleed: fiziksel süreli hasar · Expose: zayıf nokta, savunmayı Scale oranında düşürür (Duration tur)
+//   Delay/Haste: hamle göstergesini Scale × 1000 geri/ileri alır · Mimic: rakibin bir yeteneğini kopyalar (gen örnekleme)
+//   chance < 1 olan hasar/etki "arıza" yapabilir (prototip teknoloji)
 [
-  // ============================ STR ============================
-  { "id": "str_iron_helm", "name": "Demir Miğfer", "class": "Str", "part": "Head", "tags": ["heavy"],
+  // GÜÇ · Habitatçı: kitin kabuk (carapace), yırtıcı (thorn) · Cyborg: hidrolik (hydraulic), hedef kilidi (bounty)
+  { "id": "str_chitin_skull", "name": "Kitin Kafatası", "class": "Str", "part": "Head", "tags": ["carapace", "bio"],
     "stats": { "MaxHp": 25, "Armor": 4, "Power": 1 },
     "ability": { "name": "Kafa Atma", "cooldown": 4, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 1.3 },
       { "kind": "Stun", "chance": 0.3 } ] } },
-  { "id": "str_horned_helm", "name": "Boynuzlu Miğfer", "class": "Str", "part": "Head", "tags": ["berserk"],
+  { "id": "str_hydraulic_helm", "name": "Hidrolik Kask", "class": "Str", "part": "Head", "tags": ["hydraulic", "mech"],
     "stats": { "MaxHp": 15, "Power": 3 },
-    "ability": { "name": "Savaş Çığlığı", "cooldown": 5, "effects": [
+    "ability": { "name": "Adrenalin Pompası", "cooldown": 5, "effects": [
       { "kind": "Shield", "target": "Self", "scaleStat": "Power", "scale": 1.5 } ] } },
-  { "id": "str_plate", "name": "Levha Zırh", "class": "Str", "part": "Torso", "tags": ["heavy"],
+  { "id": "str_shell_plate", "name": "Kabuk Göğüslük", "class": "Str", "part": "Torso", "tags": ["carapace", "bio"],
     "stats": { "MaxHp": 40, "Armor": 6, "Power": 2 },
-    "ability": { "name": "Kalkan Duvarı", "cooldown": 6, "effects": [
+    "ability": { "name": "Kabuk Kapanışı", "cooldown": 6, "effects": [
       { "kind": "Shield", "target": "Self", "scaleStat": "Power", "scale": 2.5 } ] } },
-  { "id": "str_berserker_harness", "name": "Öfke Koşumu", "class": "Str", "part": "Torso", "tags": ["berserk"],
+  { "id": "str_piston_torso", "name": "Pistonlu Gövde", "class": "Str", "part": "Torso", "tags": ["hydraulic", "mech"],
     "stats": { "MaxHp": 20, "Power": 5 },
-    "ability": { "name": "Kan Hırsı", "cooldown": 4, "effects": [
+    "ability": { "name": "Piston Yumruğu", "cooldown": 4, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 1.6 } ] } },
-  { "id": "str_gauntlet", "name": "Ağır Eldiven", "class": "Str", "part": "Arm", "tags": ["heavy"],
+  { "id": "str_chitin_claw", "name": "Kitin Pençe Kolu", "class": "Str", "part": "Arm", "tags": ["carapace", "bio"],
     "stats": { "Power": 4, "Armor": 2 },
-    "ability": { "name": "Ezici Darbe", "cooldown": 3, "effects": [
+    "ability": { "name": "Ezici Pençe", "cooldown": 3, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 1.5 } ] } },
-  { "id": "str_cleaver_bracer", "name": "Satır Bileklik", "class": "Str", "part": "Arm", "tags": ["berserk"],
+  { "id": "str_hydraulic_hammer", "name": "Hidrolik Balyoz Kolu", "class": "Str", "part": "Arm", "tags": ["hydraulic", "mech"],
     "stats": { "Power": 4 },
-    "ability": { "name": "Yarma", "cooldown": 4, "effects": [
+    "ability": { "name": "Sarsıntı Dalgası", "cooldown": 4, "effects": [
       { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Power", "scale": 0.8 } ] } },
-  { "id": "str_greaves", "name": "Demir Dizlik", "class": "Str", "part": "Leg", "tags": ["heavy"],
+  { "id": "str_shell_legs", "name": "Kabuklu Bacak", "class": "Str", "part": "Leg", "tags": ["carapace", "bio"],
     "stats": { "MaxHp": 20, "Armor": 3, "Power": 1 },
     "ability": { "name": "Sağlam Duruş", "cooldown": 4, "effects": [
       { "kind": "Shield", "target": "Self", "scaleStat": "Power", "scale": 1.2 } ] } },
-  { "id": "str_war_boots", "name": "Savaş Çizmesi", "class": "Str", "part": "Leg", "tags": ["berserk"],
+  { "id": "str_piston_legs", "name": "Pistonlu Bacak", "class": "Str", "part": "Leg", "tags": ["hydraulic", "mech"],
     "stats": { "MaxHp": 15, "Power": 2, "Speed": 3 },
     "ability": { "name": "Hücum", "cooldown": 3, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 1.2 } ] } },
-
-  { "id": "str_interrogator_hood", "name": "Sorgucu Başlığı", "class": "Str", "part": "Head", "tags": ["inquisitor"],
+  { "id": "str_predator_jaw", "name": "Yırtıcı Çene", "class": "Str", "part": "Head", "tags": ["thorn", "bio"],
     "stats": { "MaxHp": 15, "Power": 3, "Armor": 1 },
-    "ability": { "name": "Soru", "cooldown": 4, "effects": [
+    "ability": { "name": "Zayıf Noktayı Kokla", "cooldown": 4, "effects": [
       { "kind": "Expose", "scale": 0.3, "duration": 3 },
       { "kind": "Damage", "scaleStat": "Power", "scale": 1.0 } ] } },
-  { "id": "str_flaying_apron", "name": "Yüzücü Önlüğü", "class": "Str", "part": "Torso", "tags": ["inquisitor"],
+  { "id": "str_predator_muscle", "name": "Yırtıcı Kas Dokusu", "class": "Str", "part": "Torso", "tags": ["thorn", "bio"],
     "stats": { "MaxHp": 30, "Power": 4, "Armor": 2 },
-    "ability": { "name": "Deri Yüzme", "cooldown": 4, "effects": [
+    "ability": { "name": "Parçala", "cooldown": 4, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 0.8 },
       { "kind": "Bleed", "scaleStat": "Power", "scale": 0.7, "duration": 3 } ] } },
-  { "id": "str_guild_armband", "name": "Lonca Pazubendi", "class": "Str", "part": "Arm", "tags": ["mercenary"],
+  { "id": "str_targeting_arm", "name": "Hedefleme Kolu", "class": "Str", "part": "Arm", "tags": ["bounty", "mech"],
     "stats": { "Power": 3, "Armor": 1 },
-    "ability": { "name": "Sözleşmeli Darbe", "cooldown": 3, "effects": [
+    "ability": { "name": "Kilitli Darbe", "cooldown": 3, "effects": [
       { "kind": "Damage", "target": "LowestHpEnemy", "scaleStat": "Power", "scale": 1.4 } ] } },
-  { "id": "str_executioner_greaves", "name": "Cellat Tozluğu", "class": "Str", "part": "Leg", "tags": ["inquisitor", "mercenary"],
+  { "id": "str_hunter_legs", "name": "Avcı Bacakları", "class": "Str", "part": "Leg", "tags": ["thorn", "bio"],
     "stats": { "MaxHp": 20, "Power": 2, "Armor": 2 },
-    "ability": { "name": "Diz Çöktür", "cooldown": 4, "effects": [
+    "ability": { "name": "Sıçrayış", "cooldown": 4, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 0.9 },
       { "kind": "Bleed", "scaleStat": "Power", "scale": 0.4, "duration": 2 } ] } },
 
-  // ============================ DEX ============================
-  { "id": "agi_hood", "name": "Gölge Başlık", "class": "Dex", "part": "Head", "tags": ["shadow"],
+  // ÇEVİKLİK · Habitatçı: zehir bezi (toxin), kamuflaj (stealth) · Cyborg: refleks implantı (reflex), optik (optics), prototip, hack, bounty
+  { "id": "dex_reflex_visor", "name": "Refleks Vizörü", "class": "Dex", "part": "Head", "tags": ["reflex", "mech"],
     "stats": { "Speed": 4, "Crit": 0.03 },
-    "ability": { "name": "Zayıf Nokta", "cooldown": 3, "effects": [
+    "ability": { "name": "Zayıf Nokta Taraması", "cooldown": 3, "effects": [
       { "kind": "Damage", "target": "LowestHpEnemy", "scaleStat": "Power", "scale": 1.4 } ] } },
-  { "id": "agi_mask", "name": "Zehirci Maskesi", "class": "Dex", "part": "Head", "tags": ["poison"],
+  { "id": "dex_venom_mask", "name": "Zehir Bezli Maske", "class": "Dex", "part": "Head", "tags": ["toxin", "bio"],
     "stats": { "Power": 2, "Speed": 2 },
     "ability": { "name": "Zehir Bulutu", "cooldown": 5, "effects": [
       { "kind": "Poison", "target": "AllEnemies", "scaleStat": "Power", "scale": 0.5, "duration": 3 } ] } },
-  { "id": "agi_leather", "name": "Deri Yelek", "class": "Dex", "part": "Torso", "tags": ["shadow"],
+  { "id": "dex_chameleon_skin", "name": "Bukalemun Derisi", "class": "Dex", "part": "Torso", "tags": ["stealth", "bio"],
     "stats": { "MaxHp": 20, "Speed": 6, "Crit": 0.02 },
-    "ability": { "name": "Kaçınma", "cooldown": 4, "effects": [
+    "ability": { "name": "Renk Değiştir", "cooldown": 4, "effects": [
       { "kind": "Shield", "target": "Self", "scaleStat": "Power", "scale": 1.0 } ] } },
-  { "id": "agi_bandolier", "name": "Hançer Kemeri", "class": "Dex", "part": "Torso", "tags": ["poison"],
+  { "id": "dex_spine_launcher", "name": "Diken Fırlatıcı Gövde", "class": "Dex", "part": "Torso", "tags": ["toxin", "bio"],
     "stats": { "Power": 4, "Crit": 0.02 },
-    "ability": { "name": "Hançer Yağmuru", "cooldown": 4, "effects": [
+    "ability": { "name": "Diken Yağmuru", "cooldown": 4, "effects": [
       { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Power", "scale": 0.6 } ] } },
-  { "id": "agi_dagger_sleeve", "name": "Hançer Kolluğu", "class": "Dex", "part": "Arm", "tags": ["poison"],
+  { "id": "dex_venom_needle", "name": "Zehirli İğne Kolu", "class": "Dex", "part": "Arm", "tags": ["toxin", "bio"],
     "stats": { "Power": 3, "Crit": 0.02 },
-    "ability": { "name": "Zehirli Hançer", "cooldown": 3, "effects": [
+    "ability": { "name": "Zehirli İğne", "cooldown": 3, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 0.8 },
       { "kind": "Poison", "scaleStat": "Power", "scale": 0.45, "duration": 3 } ] } },
-  { "id": "agi_bow_bracer", "name": "Okçu Kolluğu", "class": "Dex", "part": "Arm", "tags": ["ranged"],
+  { "id": "dex_wrist_rifle", "name": "Bilek Tüfeği", "class": "Dex", "part": "Arm", "tags": ["optics", "mech"],
     "stats": { "Power": 3, "Speed": 3 },
     "ability": { "name": "Nişanlı Atış", "cooldown": 2, "effects": [
       { "kind": "Damage", "target": "RandomEnemy", "scaleStat": "Power", "scale": 1.3 } ] } },
-  { "id": "agi_swift_boots", "name": "Rüzgar Çizmesi", "class": "Dex", "part": "Leg", "tags": ["shadow"],
+  { "id": "dex_reflex_servos", "name": "Refleks Servo Çizmesi", "class": "Dex", "part": "Leg", "tags": ["reflex", "mech"],
     "stats": { "Speed": 8 },
     "ability": { "name": "Ani Atılma", "cooldown": 2, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 1.1 } ] } },
-  { "id": "agi_trap_greaves", "name": "Tuzakçı Tozluk", "class": "Dex", "part": "Leg", "tags": ["ranged"],
+  { "id": "dex_mine_layer", "name": "Mayın Bırakıcı", "class": "Dex", "part": "Leg", "tags": ["optics", "mech"],
     "stats": { "Power": 1, "Speed": 4 },
-    "ability": { "name": "Kapan", "cooldown": 5, "effects": [
+    "ability": { "name": "Şok Mayını", "cooldown": 5, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 0.6 },
       { "kind": "Stun", "chance": 0.5 } ] } },
-
-  { "id": "dex_cracked_lens", "name": "Çatlak Nişangâh", "class": "Dex", "part": "Head", "tags": ["relic"],
+  { "id": "dex_proto_targeter", "name": "Prototip Hedefleyici", "class": "Dex", "part": "Head", "tags": ["prototype", "mech"],
     "stats": { "Power": 2, "Crit": 0.05 },
-    "ability": { "name": "Kadim Kilitlenme", "cooldown": 3, "effects": [
+    "ability": { "name": "Deneysel Kilitlenme", "cooldown": 3, "effects": [
       { "kind": "Damage", "target": "LowestHpEnemy", "scaleStat": "Power", "scale": 2.0, "chance": 0.7 } ] } },
-  { "id": "dex_contract_brigandine", "name": "Sözleşmeli Brigandin", "class": "Dex", "part": "Torso", "tags": ["mercenary"],
+  { "id": "dex_bounty_vest", "name": "Ödül Avcısı Yeleği", "class": "Dex", "part": "Torso", "tags": ["bounty", "mech"],
     "stats": { "MaxHp": 20, "Power": 3, "Speed": 3 },
     "ability": { "name": "Ödül Avı", "cooldown": 5, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 1.2 },
       { "kind": "Haste", "target": "Self", "scale": 0.25 } ] } },
-  { "id": "dex_beam_pistol", "name": "Kadim Işın Tabancası", "class": "Dex", "part": "Arm", "tags": ["relic"],
+  { "id": "dex_proto_beam", "name": "Prototip Işın Tabancası", "class": "Dex", "part": "Arm", "tags": ["prototype", "mech"],
     "stats": { "Power": 4, "Crit": 0.02 },
     "ability": { "name": "Işın Atışı", "cooldown": 3, "effects": [
       { "kind": "Damage", "target": "RandomEnemy", "scaleStat": "Power", "scale": 2.4, "chance": 0.6 } ] } },
-  { "id": "dex_driftstep_boots", "name": "Kayık Adım Çizmesi", "class": "Dex", "part": "Leg", "tags": ["exile"],
+  { "id": "dex_neural_legs", "name": "Nöral Hızlandırıcı Bacak", "class": "Dex", "part": "Leg", "tags": ["hack", "mech"],
     "stats": { "Speed": 6, "Crit": 0.01 },
-    "ability": { "name": "Zaman Atlaması", "cooldown": 4, "effects": [
+    "ability": { "name": "Aşırı Hız", "cooldown": 4, "effects": [
       { "kind": "Haste", "target": "Self", "scale": 0.5 } ] } },
 
-  // ============================ INT ============================
-  { "id": "int_skull_crown", "name": "Kafatası Tacı", "class": "Int", "part": "Head", "tags": ["undead"],
+  // ZEKÂ · Cyborg tarafının kalbi: dron (drone), plazma (plasma), hack/EMP (hack), prototip silahlar (prototype)
+  { "id": "int_drone_crown", "name": "Dron Kontrol Tacı", "class": "Int", "part": "Head", "tags": ["drone", "mech"],
     "stats": { "Spell": 3, "Ward": 2 },
-    "ability": { "name": "Ölü Çağır", "cooldown": 4, "initialCooldown": 1, "effects": [
-      { "kind": "Summon", "summon": { "name": "İskelet", "hpScale": 1.3, "powerScale": 0.35, "speed": 90, "count": 1, "maxAlive": 2 } } ] } },
-  { "id": "int_circlet", "name": "Bilge Diademi", "class": "Int", "part": "Head", "tags": ["arcane"],
+    "ability": { "name": "Dron Fırlat", "cooldown": 4, "initialCooldown": 1, "effects": [
+      { "kind": "Summon", "summon": {"name": "Saldırı Dronu", "hpScale": 1.3, "powerScale": 0.35, "speed": 90, "count": 1, "maxAlive": 2} } ] } },
+  { "id": "int_plasma_focus", "name": "Plazma Odak Tacı", "class": "Int", "part": "Head", "tags": ["plasma", "mech"],
     "stats": { "Spell": 5, "Ward": 3 },
-    "ability": { "name": "Ateş Topu", "cooldown": 3, "effects": [
+    "ability": { "name": "Plazma Topu", "cooldown": 3, "effects": [
       { "kind": "Damage", "scaleStat": "Spell", "scale": 1.4 } ] } },
-  { "id": "int_grave_robe", "name": "Mezar Cübbesi", "class": "Int", "part": "Torso", "tags": ["undead"],
+  { "id": "int_drone_hangar", "name": "Dron Hangarı Gövdesi", "class": "Int", "part": "Torso", "tags": ["drone", "mech"],
     "stats": { "MaxHp": 20, "Spell": 3, "Ward": 2 },
-    "ability": { "name": "Kemik Zırh", "cooldown": 5, "effects": [
+    "ability": { "name": "Dron Kalkanı", "cooldown": 5, "effects": [
       { "kind": "Shield", "target": "Self", "scaleStat": "Spell", "scale": 1.5 } ] } },
-  { "id": "int_arcane_robe", "name": "Ark Cüppesi", "class": "Int", "part": "Torso", "tags": ["arcane"],
+  { "id": "int_tesla_torso", "name": "Tesla Gövdesi", "class": "Int", "part": "Torso", "tags": ["plasma", "mech"],
     "stats": { "Spell": 6, "Ward": 4 },
     "ability": { "name": "Zincir Şimşek", "cooldown": 4, "effects": [
       { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Spell", "scale": 0.7 } ] } },
-  { "id": "int_bone_bracer", "name": "Kemik Asa Kolluğu", "class": "Int", "part": "Arm", "tags": ["undead"],
+  { "id": "int_nanite_arm", "name": "Nanit Kolu", "class": "Int", "part": "Arm", "tags": ["drone", "mech"],
     "stats": { "Spell": 3 },
-    "ability": { "name": "Ruh Emme", "cooldown": 3, "effects": [
+    "ability": { "name": "Nanit Sülük", "cooldown": 3, "effects": [
       { "kind": "Damage", "scaleStat": "Spell", "scale": 1.0 },
       { "kind": "Heal", "target": "Self", "scaleStat": "Spell", "scale": 0.5 } ] } },
-  { "id": "int_rune_bracer", "name": "Rün Bilekliği", "class": "Int", "part": "Arm", "tags": ["arcane"],
+  { "id": "int_plasma_arm", "name": "Plazma Kolu", "class": "Int", "part": "Arm", "tags": ["plasma", "mech"],
     "stats": { "Spell": 3, "Ward": 2 },
-    "ability": { "name": "Büyü Oku", "cooldown": 2, "effects": [
+    "ability": { "name": "Plazma Oku", "cooldown": 2, "effects": [
       { "kind": "Damage", "target": "RandomEnemy", "scaleStat": "Spell", "scale": 1.1 } ] } },
-  { "id": "int_ghoul_wraps", "name": "Gulyabani Sargısı", "class": "Int", "part": "Leg", "tags": ["undead"],
+  { "id": "int_turret_legs", "name": "Taret Kurucu Bacak", "class": "Int", "part": "Leg", "tags": ["drone", "mech"],
     "stats": { "MaxHp": 15, "Spell": 2 },
-    "ability": { "name": "Mezar Kazıcı", "cooldown": 6, "effects": [
-      { "kind": "Summon", "summon": { "name": "Gulyabani", "hpScale": 2.5, "powerScale": 0.3, "speed": 80, "count": 1, "maxAlive": 1 } } ] } },
-  { "id": "int_mystic_sandals", "name": "Mistik Sandalet", "class": "Int", "part": "Leg", "tags": ["arcane"],
+    "ability": { "name": "Taret Kur", "cooldown": 6, "effects": [
+      { "kind": "Summon", "summon": {"name": "Taret", "hpScale": 2.5, "powerScale": 0.3, "speed": 80, "count": 1, "maxAlive": 1} } ] } },
+  { "id": "int_medic_legs", "name": "Medi-Dron Yuvası", "class": "Int", "part": "Leg", "tags": ["drone", "mech"],
     "stats": { "Spell": 2, "Speed": 3, "Ward": 2 },
-    "ability": { "name": "Şifa Işığı", "cooldown": 4, "effects": [
+    "ability": { "name": "Tamir Dronu", "cooldown": 4, "effects": [
       { "kind": "Heal", "target": "LowestHpAlly", "scaleStat": "Spell", "scale": 1.2 } ] } },
-  { "id": "int_starborn_crown", "name": "Yıldız Doğumlu Taç", "class": "Int", "part": "Head", "tags": ["exile"],
+  { "id": "int_emp_crown", "name": "EMP Vericisi", "class": "Int", "part": "Head", "tags": ["hack", "mech"],
     "stats": { "Spell": 4, "Ward": 2, "Speed": 2 },
-    "ability": { "name": "Saat Yavaşlatma", "cooldown": 5, "effects": [
+    "ability": { "name": "EMP Dalgası", "cooldown": 5, "effects": [
       { "kind": "Delay", "target": "AllEnemies", "scale": 0.25 },
       { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Spell", "scale": 0.4 } ] } },
-  { "id": "int_failing_powerplate", "name": "Arızalı Güç Zırhı", "class": "Int", "part": "Torso", "tags": ["relic"],
+  { "id": "int_proto_reactor", "name": "Prototip Reaktör", "class": "Int", "part": "Torso", "tags": ["prototype", "mech"],
     "stats": { "MaxHp": 25, "Spell": 4, "Armor": 3 },
-    "ability": { "name": "Enerji Boşalması", "cooldown": 4, "effects": [
+    "ability": { "name": "Reaktör Boşalması", "cooldown": 4, "effects": [
       { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Spell", "scale": 1.3, "chance": 0.65 } ] } },
-  { "id": "int_hourglass_bangle", "name": "Kum Saati Bileziği", "class": "Int", "part": "Arm", "tags": ["exile"],
+  { "id": "int_jammer_arm", "name": "Sinyal Bozucu Kol", "class": "Int", "part": "Arm", "tags": ["hack", "mech"],
     "stats": { "Spell": 3, "Ward": 1 },
-    "ability": { "name": "Geri Sar", "cooldown": 3, "effects": [
+    "ability": { "name": "Sistem Kilitle", "cooldown": 3, "effects": [
       { "kind": "Damage", "scaleStat": "Spell", "scale": 0.9 },
       { "kind": "Delay", "scale": 0.3 } ] } },
-  { "id": "int_servo_legs", "name": "Kadim Servo Bacak", "class": "Int", "part": "Leg", "tags": ["relic"],
+  { "id": "int_proto_servo", "name": "Prototip Servo Bacak", "class": "Int", "part": "Leg", "tags": ["prototype", "mech"],
     "stats": { "MaxHp": 15, "Spell": 2, "Speed": 3 },
     "ability": { "name": "Servo Tekmesi", "cooldown": 3, "effects": [
       { "kind": "Damage", "scaleStat": "Spell", "scale": 1.6, "chance": 0.65 } ] } },
-  // ============================ FAITH (İnanç) ============================
-  // dusk: Sönük Güneş Rahibi (ışığı tüketerek iyileşir) · pilgrim: hacı, kalkan ve dayanıklılık · inquisitor: engizisyon
-  { "id": "fth_eclipse_halo", "name": "Tutulma Halesi", "class": "Faith", "part": "Head", "tags": ["dusk"],
+
+  // FOTOSENTEZ · Habitatçıların kalbi: ışıkla büyüme/iyileşme (bloom), kök ve odun (root), dikenli sarmaşık (thorn)
+  { "id": "pho_chlorophyll_crown", "name": "Klorofil Taç", "class": "Photosynthesis", "part": "Head", "tags": ["bloom", "bio"],
     "stats": { "Spell": 3, "Ward": 3, "MaxHp": 10 },
-    "ability": { "name": "Son Işık", "cooldown": 4, "effects": [
+    "ability": { "name": "Güneş Patlaması", "cooldown": 4, "effects": [
       { "kind": "Heal", "target": "Self", "scaleStat": "Spell", "scale": 0.8 },
       { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Spell", "scale": 0.4 } ] } },
-  { "id": "fth_pilgrim_cowl", "name": "Hacı Kukuletası", "class": "Faith", "part": "Head", "tags": ["pilgrim"],
+  { "id": "pho_bark_hood", "name": "Kabuk Yapraklı Başlık", "class": "Photosynthesis", "part": "Head", "tags": ["root", "bio"],
     "stats": { "MaxHp": 25, "Ward": 4 },
-    "ability": { "name": "Yemin", "cooldown": 4, "effects": [
+    "ability": { "name": "Reçine Kalkanı", "cooldown": 4, "effects": [
       { "kind": "Shield", "target": "Self", "scaleStat": "Spell", "scale": 1.4 } ] } },
-  { "id": "fth_inquisition_mask", "name": "Engizisyon Maskesi", "class": "Faith", "part": "Head", "tags": ["inquisitor"],
+  { "id": "pho_thorn_crown", "name": "Dikenli Taç", "class": "Photosynthesis", "part": "Head", "tags": ["thorn", "bio"],
     "stats": { "Power": 4, "Ward": 2 },
-    "ability": { "name": "İtiraf Et", "cooldown": 4, "effects": [
+    "ability": { "name": "Diken Batır", "cooldown": 4, "effects": [
       { "kind": "Expose", "scale": 0.35, "duration": 3 },
       { "kind": "Damage", "scaleStat": "Power", "scale": 1.0 } ] } },
-  { "id": "fth_dying_sun_robe", "name": "Sönen Güneş Cübbesi", "class": "Faith", "part": "Torso", "tags": ["dusk"],
+  { "id": "pho_leaf_robe", "name": "Fotosentez Cübbesi", "class": "Photosynthesis", "part": "Torso", "tags": ["bloom", "bio"],
     "stats": { "MaxHp": 20, "Spell": 5, "Ward": 3 },
-    "ability": { "name": "Güneşi Emmek", "cooldown": 4, "effects": [
+    "ability": { "name": "Işık Emme", "cooldown": 4, "effects": [
       { "kind": "Heal", "target": "LowestHpAlly", "scaleStat": "Spell", "scale": 1.3 } ] } },
-  { "id": "fth_votive_plate", "name": "Adak Zırhı", "class": "Faith", "part": "Torso", "tags": ["pilgrim"],
+  { "id": "pho_bark_armor", "name": "Ağaç Kabuğu Zırhı", "class": "Photosynthesis", "part": "Torso", "tags": ["root", "bio"],
     "stats": { "MaxHp": 35, "Armor": 4, "Ward": 4 },
-    "ability": { "name": "Kutsal Siper", "cooldown": 5, "effects": [
+    "ability": { "name": "Odunlaş", "cooldown": 5, "effects": [
       { "kind": "Shield", "target": "Self", "scaleStat": "Spell", "scale": 2.2 } ] } },
-  { "id": "fth_penance_shirt", "name": "Kefaret Gömleği", "class": "Faith", "part": "Torso", "tags": ["inquisitor"],
+  { "id": "pho_vine_torso", "name": "Sarmaşık Gövde", "class": "Photosynthesis", "part": "Torso", "tags": ["thorn", "bio"],
     "stats": { "MaxHp": 25, "Power": 4, "Ward": 1 },
-    "ability": { "name": "Kefaret", "cooldown": 4, "effects": [
+    "ability": { "name": "Kan Emici Sarmaşık", "cooldown": 4, "effects": [
       { "kind": "Bleed", "scaleStat": "Power", "scale": 0.65, "duration": 3 },
       { "kind": "Heal", "target": "Self", "scaleStat": "Power", "scale": 0.4 } ] } },
-  { "id": "fth_red_sun_bracer", "name": "Kızıl Güneş Bileziği", "class": "Faith", "part": "Arm", "tags": ["dusk"],
+  { "id": "pho_spore_arm", "name": "Spor Kesesi Kolu", "class": "Photosynthesis", "part": "Arm", "tags": ["bloom", "bio"],
     "stats": { "Spell": 3, "Ward": 1 },
-    "ability": { "name": "Batan Güneş", "cooldown": 3, "effects": [
+    "ability": { "name": "Spor Patlaması", "cooldown": 3, "effects": [
       { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Spell", "scale": 0.55 } ] } },
-  { "id": "fth_prayer_beads", "name": "Dua Tespihi", "class": "Faith", "part": "Arm", "tags": ["pilgrim"],
+  { "id": "pho_sap_veins", "name": "Özsu Damarları", "class": "Photosynthesis", "part": "Arm", "tags": ["root", "bio"],
     "stats": { "Spell": 2, "Ward": 2, "MaxHp": 10 },
-    "ability": { "name": "Dua", "cooldown": 3, "effects": [
+    "ability": { "name": "Özsu", "cooldown": 3, "effects": [
       { "kind": "Heal", "target": "Self", "scaleStat": "Spell", "scale": 0.6 },
       { "kind": "Shield", "target": "Self", "scaleStat": "Spell", "scale": 0.5 } ] } },
-  { "id": "fth_thorned_scourge", "name": "Dikenli Kırbaç", "class": "Faith", "part": "Arm", "tags": ["inquisitor"],
+  { "id": "pho_thorn_whip", "name": "Dikenli Sarmaşık Kırbacı", "class": "Photosynthesis", "part": "Arm", "tags": ["thorn", "bio"],
     "stats": { "Power": 4 },
     "ability": { "name": "Kırbaç", "cooldown": 3, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 0.8 },
       { "kind": "Bleed", "scaleStat": "Power", "scale": 0.55, "duration": 3 } ] } },
-  { "id": "fth_dusk_sandals", "name": "Gün Batımı Sandaleti", "class": "Faith", "part": "Leg", "tags": ["dusk"],
+  { "id": "pho_pollen_legs", "name": "Polen Bacakları", "class": "Photosynthesis", "part": "Leg", "tags": ["bloom", "bio"],
     "stats": { "Spell": 2, "Speed": 2, "Ward": 2 },
-    "ability": { "name": "Alacakaranlık", "cooldown": 4, "effects": [
+    "ability": { "name": "Polen Yağmuru", "cooldown": 4, "effects": [
       { "kind": "Heal", "target": "LowestHpAlly", "scaleStat": "Spell", "scale": 1.0 } ] } },
-  { "id": "fth_pilgrim_boots", "name": "Hac Yolu Çizmesi", "class": "Faith", "part": "Leg", "tags": ["pilgrim"],
+  { "id": "pho_root_legs", "name": "Kök Bacaklar", "class": "Photosynthesis", "part": "Leg", "tags": ["root", "bio"],
     "stats": { "MaxHp": 20, "Armor": 2, "Ward": 2 },
-    "ability": { "name": "Uzun Yol", "cooldown": 4, "effects": [
+    "ability": { "name": "Toprağa Kök Sal", "cooldown": 4, "effects": [
       { "kind": "Shield", "target": "Self", "scaleStat": "Spell", "scale": 1.1 } ] } },
-  { "id": "fth_penitent_chains", "name": "Tövbe Zincirleri", "class": "Faith", "part": "Leg", "tags": ["inquisitor"],
+  { "id": "pho_strangler_roots", "name": "Boğucu Kökler", "class": "Photosynthesis", "part": "Leg", "tags": ["thorn", "bio"],
     "stats": { "MaxHp": 15, "Power": 2, "Armor": 1 },
-    "ability": { "name": "Zincire Vur", "cooldown": 5, "effects": [
+    "ability": { "name": "Dola", "cooldown": 5, "effects": [
       { "kind": "Expose", "scale": 0.25, "duration": 2 },
       { "kind": "Stun", "chance": 0.35 } ] } },
 
-  // ============================ MEMORY (Hafıza) ============================
-  // devourer: Hafıza Yiyici (ölülerin anısını yutar) · echo: yankı çağırır · exile: Kökten Kopmuş, zamanı büker
-  { "id": "mem_memory_eater_crown", "name": "Anı Yiyen Taç", "class": "Memory", "part": "Head", "tags": ["devourer"],
+  // SİMBİYOZ · Mühendislik ürünü hayvan yoldaşlar: sürü (swarm), gen örnekleme (adaptive), feromon (pheromone)
+  { "id": "sym_gene_crown", "name": "Gen Örnekleyici Taç", "class": "Symbiosis", "part": "Head", "tags": ["adaptive", "bio"],
     "stats": { "Spell": 4, "Crit": 0.02 },
-    "ability": { "name": "Anı Çal", "cooldown": 5, "initialCooldown": 2, "effects": [
+    "ability": { "name": "Gen Kopyala", "cooldown": 5, "initialCooldown": 2, "effects": [
       { "kind": "Mimic" } ] } },
-  { "id": "mem_echo_mask", "name": "Yankı Maskesi", "class": "Memory", "part": "Head", "tags": ["echo"],
+  { "id": "sym_pack_mask", "name": "Sürü Çağrısı Maskesi", "class": "Symbiosis", "part": "Head", "tags": ["swarm", "bio"],
     "stats": { "Spell": 3, "Speed": 2 },
-    "ability": { "name": "Yankı Çağır", "cooldown": 4, "initialCooldown": 1, "effects": [
-      { "kind": "Summon", "summon": { "name": "Yankı", "hpScale": 0.9, "powerScale": 0.3, "speed": 95, "count": 1, "maxAlive": 2 } } ] } },
-  { "id": "mem_rootless_diadem", "name": "Kökensiz Diadem", "class": "Memory", "part": "Head", "tags": ["exile"],
+    "ability": { "name": "Kurt Çağır", "cooldown": 4, "initialCooldown": 1, "effects": [
+      { "kind": "Summon", "summon": {"name": "Yoldaş Kurt", "hpScale": 0.9, "powerScale": 0.3, "speed": 95, "count": 1, "maxAlive": 2} } ] } },
+  { "id": "sym_pheromone_glands", "name": "Feromon Bezleri", "class": "Symbiosis", "part": "Head", "tags": ["pheromone", "bio"],
     "stats": { "Spell": 3, "Speed": 3 },
-    "ability": { "name": "Anı Kayması", "cooldown": 3, "effects": [
+    "ability": { "name": "Şaşırtıcı Koku", "cooldown": 3, "effects": [
       { "kind": "Delay", "scale": 0.45 },
       { "kind": "Damage", "scaleStat": "Spell", "scale": 0.6 } ] } },
-  { "id": "mem_mourning_cloak", "name": "Yas Pelerini", "class": "Memory", "part": "Torso", "tags": ["devourer"],
+  { "id": "sym_adaptive_tissue", "name": "Adaptif Doku", "class": "Symbiosis", "part": "Torso", "tags": ["adaptive", "bio"],
     "stats": { "MaxHp": 20, "Spell": 4 },
-    "ability": { "name": "Hatıra Emme", "cooldown": 3, "effects": [
+    "ability": { "name": "Biyokütle Emme", "cooldown": 3, "effects": [
       { "kind": "Damage", "scaleStat": "Spell", "scale": 1.0 },
       { "kind": "Heal", "target": "Self", "scaleStat": "Spell", "scale": 0.5 } ] } },
-  { "id": "mem_choir_robe", "name": "Yankılar Cübbesi", "class": "Memory", "part": "Torso", "tags": ["echo"],
+  { "id": "sym_hive_torso", "name": "Kovan Gövdesi", "class": "Symbiosis", "part": "Torso", "tags": ["swarm", "bio"],
     "stats": { "MaxHp": 15, "Spell": 4, "Ward": 2 },
-    "ability": { "name": "Yankı Korosu", "cooldown": 6, "initialCooldown": 2, "effects": [
-      { "kind": "Summon", "summon": { "name": "Yankı", "hpScale": 0.7, "powerScale": 0.25, "speed": 90, "count": 2, "maxAlive": 2 } } ] } },
-  { "id": "mem_wanderer_mantle", "name": "Göçmen Yıldız Pelerini", "class": "Memory", "part": "Torso", "tags": ["exile"],
+    "ability": { "name": "Böcek Sürüsü", "cooldown": 6, "initialCooldown": 2, "effects": [
+      { "kind": "Summon", "summon": {"name": "Savaş Böceği", "hpScale": 0.7, "powerScale": 0.25, "speed": 90, "count": 2, "maxAlive": 2} } ] } },
+  { "id": "sym_pheromone_mantle", "name": "Feromon Pelerini", "class": "Symbiosis", "part": "Torso", "tags": ["pheromone", "bio"],
     "stats": { "MaxHp": 15, "Spell": 3, "Speed": 4 },
-    "ability": { "name": "Önceki An", "cooldown": 4, "effects": [
+    "ability": { "name": "Göç Dürtüsü", "cooldown": 4, "effects": [
       { "kind": "Haste", "target": "Self", "scale": 0.4 },
       { "kind": "Damage", "target": "RandomEnemy", "scaleStat": "Spell", "scale": 1.0 } ] } },
-  { "id": "mem_recall_hook", "name": "Hatırlatma Kancası", "class": "Memory", "part": "Arm", "tags": ["devourer"],
+  { "id": "sym_evolved_claw", "name": "Evrim Pençesi", "class": "Symbiosis", "part": "Arm", "tags": ["adaptive", "bio"],
     "stats": { "Spell": 3, "Crit": 0.02 },
-    "ability": { "name": "Son Nefesi Topla", "cooldown": 3, "effects": [
+    "ability": { "name": "Zayıfı Avla", "cooldown": 3, "effects": [
       { "kind": "Damage", "target": "LowestHpEnemy", "scaleStat": "Spell", "scale": 1.2 } ] } },
-  { "id": "mem_echo_wand", "name": "Yankı Değneği", "class": "Memory", "part": "Arm", "tags": ["echo"],
+  { "id": "sym_falcon_bracer", "name": "Şahin Bilekliği", "class": "Symbiosis", "part": "Arm", "tags": ["swarm", "bio"],
     "stats": { "Spell": 3, "Speed": 1 },
-    "ability": { "name": "Çift Yankı", "cooldown": 3, "effects": [
+    "ability": { "name": "Çift Dalış", "cooldown": 3, "effects": [
       { "kind": "Damage", "target": "RandomEnemy", "scaleStat": "Spell", "scale": 0.6 },
       { "kind": "Damage", "target": "RandomEnemy", "scaleStat": "Spell", "scale": 0.6 } ] } },
-  { "id": "mem_time_seal", "name": "Zaman Mührü", "class": "Memory", "part": "Arm", "tags": ["exile"],
+  { "id": "sym_paralytic_gland", "name": "Felç Salgısı Kolu", "class": "Symbiosis", "part": "Arm", "tags": ["pheromone", "bio"],
     "stats": { "Spell": 2, "Speed": 2, "Ward": 1 },
-    "ability": { "name": "Mühürle", "cooldown": 3, "effects": [
+    "ability": { "name": "Felç Salgısı", "cooldown": 3, "effects": [
       { "kind": "Delay", "scale": 0.5 } ] } },
-  { "id": "mem_oblivion_boots", "name": "Unutuş Çizmesi", "class": "Memory", "part": "Leg", "tags": ["devourer"],
+  { "id": "sym_mutagen_legs", "name": "Mutajen Bacak", "class": "Symbiosis", "part": "Leg", "tags": ["adaptive", "bio"],
     "stats": { "MaxHp": 15, "Spell": 2, "Speed": 2 },
-    "ability": { "name": "Unuttur", "cooldown": 4, "effects": [
+    "ability": { "name": "Zayıflat", "cooldown": 4, "effects": [
       { "kind": "Expose", "scale": 0.2, "duration": 2 },
       { "kind": "Damage", "scaleStat": "Spell", "scale": 0.8 } ] } },
-  { "id": "mem_echo_steps", "name": "Yankı Adımları", "class": "Memory", "part": "Leg", "tags": ["echo"],
+  { "id": "sym_pack_steps", "name": "Sürü Adımları", "class": "Symbiosis", "part": "Leg", "tags": ["swarm", "bio"],
     "stats": { "Speed": 5, "Spell": 1 },
-    "ability": { "name": "Geri Dönen Adım", "cooldown": 3, "effects": [
+    "ability": { "name": "Sürüyle Koş", "cooldown": 3, "effects": [
       { "kind": "Haste", "target": "Self", "scale": 0.35 } ] } },
-  { "id": "mem_rootless_greaves", "name": "Kökensiz Tozluk", "class": "Memory", "part": "Leg", "tags": ["exile"],
+  { "id": "sym_scent_trail", "name": "Feromon İzi", "class": "Symbiosis", "part": "Leg", "tags": ["pheromone", "bio"],
     "stats": { "MaxHp": 15, "Speed": 4, "Ward": 1 },
-    "ability": { "name": "Kayıp Saniye", "cooldown": 5, "effects": [
+    "ability": { "name": "Koku İzi", "cooldown": 5, "effects": [
       { "kind": "Delay", "target": "AllEnemies", "scale": 0.2 } ] } }
 ]

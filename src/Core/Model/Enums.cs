@@ -4,7 +4,7 @@ namespace ComboKnight.Core.Model;
 /// Parçanın ana stat sınıfı. Kombolar ve "sınıf kimliği" bunun üzerinden oluşur.
 /// Yeni bir sınıf eklemek ya da birini yeniden adlandırmak için: bu enum + <see cref="PieceClassInfo"/> + data/*.json.
 /// </summary>
-public enum PieceClass { Str, Dex, Int, Faith, Memory }
+public enum PieceClass { Str, Dex, Int, Photosynthesis, Symbiosis }
 
 /// <summary>Parçanın takılabildiği vücut tipi. Kol/bacak hem sol hem sağ bölgeye uyar.</summary>
 public enum BodyPart { Head, Torso, Arm, Leg }
@@ -25,13 +25,13 @@ public enum EffectKind
     Damage, Heal, Shield, Poison, Stun, Summon,
     /// <summary>Fiziksel süreli hasar (zehir gibi zırhı deler), "cruelty" pasifiyle güçlenir.</summary>
     Bleed,
-    /// <summary>"İtiraf": hedefin Zırh ve Büyü Direnci'ni Duration tur boyunca Scale oranında düşürür.</summary>
+    /// <summary>"Zayıf nokta": hedefin Zırh ve Büyü Direnci'ni Duration tur boyunca Scale oranında düşürür.</summary>
     Expose,
-    /// <summary>Hedefin hamle göstergesini Scale × 1000 kadar geri alır (zaman bükme).</summary>
+    /// <summary>Hedefin hamle göstergesini Scale × 1000 kadar geri alır (EMP, feromon, felç).</summary>
     Delay,
     /// <summary>Hedefin hamle göstergesini Scale × 1000 kadar ileri alır.</summary>
     Haste,
-    /// <summary>Rakip kahramanın rastgele bir yeteneğini kopyalayıp kendi statlarıyla kullanır (hafıza).</summary>
+    /// <summary>Rakip kahramanın rastgele bir yeteneğini kopyalayıp kendi statlarıyla kullanır (gen örnekleme).</summary>
     Mimic,
 }
 
@@ -45,6 +45,8 @@ public enum ComboConditionType
     ClassTotal,
     /// <summary>Toplam en az Count adet Tag etiketli parça.</summary>
     TagTotal,
+    /// <summary>Bir bölgede Tags listesindeki her etiketten en az bir parça var (ör. bio + mech = Melez). Her eşleşen bölge 1 yığın.</summary>
+    RegionHasTags,
     /// <summary>Sol ve sağ uzuvlar (kol/kol, bacak/bacak) aynı sınıf dağılımına sahip. Her simetrik çift 1 yığın.</summary>
     LimbSymmetry,
 }
@@ -101,8 +103,8 @@ public static class PieceClassInfo
         PieceClass.Str => "GÜÇ",
         PieceClass.Dex => "ÇEV",
         PieceClass.Int => "ZEK",
-        PieceClass.Faith => "İNA",
-        _ => "HAF",
+        PieceClass.Photosynthesis => "FOT",
+        _ => "SİM",
     };
 
     public static string TurkishName(PieceClass c) => c switch
@@ -110,7 +112,7 @@ public static class PieceClassInfo
         PieceClass.Str => "Güç",
         PieceClass.Dex => "Çeviklik",
         PieceClass.Int => "Zekâ",
-        PieceClass.Faith => "İnanç",
-        _ => "Hafıza",
+        PieceClass.Photosynthesis => "Fotosentez",
+        _ => "Simbiyoz",
     };
 }

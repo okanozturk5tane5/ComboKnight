@@ -19,13 +19,15 @@ public sealed class BattleSimulator
 {
     public const int MaxActions = 400;
     public const double CritMultiplier = 1.5;
-    /// <summary>Bu hamleden sonra "Ölüm Sisi" başlar: her hamlede artan, kalkanı delen hasar (sonsuz savaşları önler).</summary>
+    /// <summary>Bu hamleden sonra "Zehirli Atmosfer" başlar: her hamlede artan, kalkanı delen hasar (sonsuz savaşları önler).</summary>
     public const int SuddenDeathAfter = 200;
     /// <summary>Minyonlar her kendi turunda azami canlarının bu oranını kaybeder (çürüme).</summary>
     public const double MinionDecay = 0.08;
-    /// <summary>Hafıza Yiyici'nin yutabileceği en fazla anı.</summary>
-    public const int MaxMemories = 10;
-    /// <summary>Hafıza Yiyici'nin kopyaladığı yeteneklerin gücü.</summary>
+    /// <summary>Gen Örnekleyici'nin toplayabileceği en fazla gen örneği.</summary>
+    public const int MaxSamples = 10;
+    /// <summary>Spor Bulutu'nun biriktirebileceği en fazla spor.</summary>
+    public const int MaxSpores = 8;
+    /// <summary>Gen Örnekleyici'nin kopyaladığı yeteneklerin gücü.</summary>
     public const double MimicStrength = 0.75;
 
     private readonly GameDatabase _db;
@@ -70,7 +72,7 @@ public sealed class BattleSimulator
         for (var t = 0; t < 2; t++)
         {
             var n = (int)_heroes[t].Passive(Passives.StartingMinions);
-            if (n > 0) Summon(_heroes[t], DefaultSummon with { Count = n, MaxAlive = n }, "Mezardan Kalkış");
+            if (n > 0) Summon(_heroes[t], DefaultSummon with { Count = n, MaxAlive = n }, "Dron Filosu");
         }
 
         var winner = Loop();
@@ -79,7 +81,7 @@ public sealed class BattleSimulator
         return new BattleResult(winner, _events, _actions, sheets);
     }
 
-    private static readonly SummonDef DefaultSummon = new() { Name = "İskelet", HpScale = 1.3, PowerScale = 0.35, Speed = 90 };
+    private static readonly SummonDef DefaultSummon = new() { Name = "Saldırı Dronu", HpScale = 1.3, PowerScale = 0.35, Speed = 90 };
 
     private int Loop()
     {
@@ -153,7 +155,7 @@ public sealed class BattleSimulator
         {
             var fog = actor.MaxHp * 0.005 * (_actions - SuddenDeathAfter);
             actor.Hp -= fog;
-            Emit(BattleEventKind.Damage, $"Ölüm Sisi {actor.Name} için {fog:0} hasar verdi", null, actor, fog);
+            Emit(BattleEventKind.Damage, $"Zehirli Atmosfer {actor.Name} için {fog:0} hasar verdi", null, actor, fog);
             if (CheckDeath(actor)) return;
         }
 
@@ -193,21 +195,21 @@ public sealed class BattleSimulator
         Emit(BattleEventKind.Action, $"{actor.Name} » {chosen.Def.Name} ({chosen.SourceName})", actor.Id);
         UseAbility(actor, chosen.Def);
 
-        var overload = actor.Passive(Passives.Overload);
+        var overload = actor.Passive(Passives.Overclock);
         if (overload > 0 && actor.Alive && Winner() is null && _rng.Chance(Math.Min(overload, 0.75)))
         {
-            Emit(BattleEventKind.Action, $"{actor.Name}: kadim mekanizma aşırı yüklendi, {chosen.Def.Name} tekrar ateşlendi!", actor.Id);
+            Emit(BattleEventKind.Action, $"{actor.Name}: prototip hız aşırttı, {chosen.Def.Name} tekrar ateşlendi!", actor.Id);
             UseAbility(actor, chosen.Def);
         }
 
-        var chrono = actor.Passive(Passives.Chrono);
-        if (chrono > 0 && actor.Alive && Enemies(actor).FirstOrDefault() is { } front)
-            ShiftGauge(actor, front, -chrono, "zaman kayması");
+        var jam = actor.Passive(Passives.Jam);
+        if (jam > 0 && actor.Alive && Enemies(actor).FirstOrDefault() is { } front)
+            ShiftGauge(actor, front, -jam, "sinyal bozma");
 
-        if (actor.Passive(Passives.Dusk) > 0 && chosen.Def.Effects.Any(e => e.Kind is EffectKind.Heal or EffectKind.Shield))
+        if (actor.Passive(Passives.Overgrowth) > 0 && actor.Spores < MaxSpores && chosen.Def.Effects.Any(e => e.Kind is EffectKind.Heal or EffectKind.Shield))
         {
-            actor.Darkness++;
-            Emit(BattleEventKind.Action, $"{actor.Name} ışığı tüketti, savaş alanı karardı (karanlık {actor.Darkness})", actor.Id);
+            actor.Spores++;
+            Emit(BattleEventKind.Action, $"{actor.Name} spor bulutunu büyüttü (spor {actor.Spores})", actor.Id);
         }
     }
 
@@ -220,11 +222,11 @@ public sealed class BattleSimulator
         }
     }
 
-    /// <summary>Güç ve büyü gücü, Hafıza Yiyici'nin yuttuğu anılarla büyür.</summary>
+    /// <summary>Güç ve büyü gücü, Gen Örnekleyici'nin topladığı örneklerle büyür.</summary>
     private static double Stat(CombatUnit u, StatType st)
     {
         var v = u.Stats[st];
-        if (st is StatType.Power or StatType.Spell && u.Memories > 0) v *= 1 + u.Passive(Passives.Remembrance) * u.Memories;
+        if (st is StatType.Power or StatType.Spell && u.Samples > 0) v *= 1 + u.Passive(Passives.Adaptation) * u.Samples;
         return v;
     }
 
@@ -251,11 +253,11 @@ public sealed class BattleSimulator
 
     private void ApplyEffect(CombatUnit actor, EffectDef e, string abilityName, bool mimicked = false)
     {
-        // Kopyalanan yetenek, taklitçinin güçlü olduğu statla (güç ya da büyü) oynatılır.
+        // Kopyalanan yetenek, kopyalayanın güçlü olduğu statla (güç ya da büyü) oynatılır.
         var scaleStat = mimicked && e.ScaleStat is StatType.Power or StatType.Spell
             ? (Stat(actor, StatType.Spell) > Stat(actor, StatType.Power) ? StatType.Spell : StatType.Power)
             : e.ScaleStat;
-        // Anı asıl yetenekten soluktur: kopyalanan etkiler %75 güçte.
+        // Kopya, asıl yetenekten zayıftır: kopyalanan etkiler %75 güçte.
         var amount = Stat(actor, scaleStat) * e.Scale * (mimicked ? MimicStrength : 1);
         var type = scaleStat == StatType.Spell ? DamageType.Magic : DamageType.Physical;
 
@@ -280,8 +282,8 @@ public sealed class BattleSimulator
 
         var targets = ResolveTargets(actor, e.Target);
         var single = targets.Count == 1;
-        if (e.Kind == EffectKind.Damage && e.Target == TargetRule.AllEnemies && actor.Darkness > 0)
-            amount *= 1 + actor.Passive(Passives.Dusk) * actor.Darkness;
+        if (e.Kind == EffectKind.Damage && e.Target == TargetRule.AllEnemies && actor.Spores > 0)
+            amount *= 1 + actor.Passive(Passives.Overgrowth) * actor.Spores;
         foreach (var t in targets)
         {
             if (!t.Alive) continue;
@@ -311,7 +313,7 @@ public sealed class BattleSimulator
                 case EffectKind.Expose:
                     t.Exposed = Math.Max(t.Exposed, Math.Clamp(e.Scale, 0, 0.8));
                     t.ExposedTurns = Math.Max(t.ExposedTurns, Math.Max(1, e.Duration));
-                    Emit(BattleEventKind.Stun, $"{t.Name} itiraf etti: savunması %{t.Exposed * 100:0} düştü ({t.ExposedTurns} tur)", actor, t);
+                    Emit(BattleEventKind.Stun, $"{t.Name} zayıf noktası açığa çıktı: savunması %{t.Exposed * 100:0} düştü ({t.ExposedTurns} tur)", actor, t);
                     break;
                 case EffectKind.Delay:
                     ShiftGauge(actor, t, -e.Scale, abilityName);
@@ -330,7 +332,7 @@ public sealed class BattleSimulator
         }
     }
 
-    /// <summary>Hafıza Yiyici: rakip kahramanın bir yeteneğini anısından çağırıp kendi statlarıyla kullanır.</summary>
+    /// <summary>Gen Örnekleyici: rakip kahramanın genlerinden bir yeteneği kopyalayıp kendi statlarıyla kullanır.</summary>
     private void Mimic(CombatUnit actor)
     {
         var foe = _heroes[1 - actor.Team];
@@ -339,12 +341,12 @@ public sealed class BattleSimulator
             .OrderBy(a => a.Def.Name, StringComparer.Ordinal).ToList();
         if (pool.Count == 0)
         {
-            Emit(BattleEventKind.Action, $"{actor.Name} kopyalayacak bir anı bulamadı", actor.Id);
+            Emit(BattleEventKind.Action, $"{actor.Name} kopyalayacak bir gen bulamadı", actor.Id);
             BasicAttack(actor);
             return;
         }
         var copied = _rng.Pick(pool).Def;
-        Emit(BattleEventKind.Action, $"{actor.Name} {foe.Name} anısından {copied.Name} yeteneğini kopyaladı", actor.Id);
+        Emit(BattleEventKind.Action, $"{actor.Name}, {foe.Name} genlerinden {copied.Name} yeteneğini kopyaladı", actor.Id);
         foreach (var e in copied.Effects)
         {
             if (!actor.Alive || Winner() is not null) break;
@@ -358,7 +360,7 @@ public sealed class BattleSimulator
         tgt.Gauge = Math.Clamp(tgt.Gauge + fraction * CombatUnit.GaugeFull, 0, CombatUnit.GaugeFull);
         var delta = Math.Abs(tgt.Gauge - before) / CombatUnit.GaugeFull;
         if (delta <= 0) return;
-        var text = fraction < 0 ? $"{tgt.Name} zamanda geri itildi (-%{delta * 100:0} gösterge)" : $"{tgt.Name} hızlandı (+%{delta * 100:0} gösterge)";
+        var text = fraction < 0 ? $"{tgt.Name} yavaşlatıldı (-%{delta * 100:0} gösterge)" : $"{tgt.Name} hızlandı (+%{delta * 100:0} gösterge)";
         Emit(BattleEventKind.Stun, $"{text} [{label}]", src, tgt);
     }
 
@@ -369,8 +371,8 @@ public sealed class BattleSimulator
         if (crowd > 0 && enemyCount > 1) raw *= 1 + crowd * (enemyCount - 1);
         var cruelty = src.Passive(Passives.Cruelty);
         if (cruelty > 0 && tgt.Poisons.Count > 0) raw *= 1 + cruelty;
-        var contract = src.Passive(Passives.Contract);
-        if (contract > 0 && !tgt.IsMinion) raw *= 1 + contract;
+        var targetLock = src.Passive(Passives.TargetLock);
+        if (targetLock > 0 && !tgt.IsMinion) raw *= 1 + targetLock;
 
         var crit = _rng.Chance(src.Stats[StatType.Crit]);
         if (crit) raw *= CritMultiplier;
@@ -457,24 +459,24 @@ public sealed class BattleSimulator
         return true;
     }
 
-    /// <summary>Ölüme tepki veren pasifler: Hafıza Yiyici anı yutar, Lonca Askeri sözleşme ödülü alır.</summary>
+    /// <summary>Ölüme tepki veren pasifler: Gen Örnekleyici örnek toplar, Hedef Kilidi imha ödülü alır.</summary>
     private void OnDeath(CombatUnit dead)
     {
         if (Winner() is not null) return;
         foreach (var h in _heroes)
         {
             if (h is null || h == dead || !h.Alive) continue;
-            if (h.Passive(Passives.Remembrance) > 0 && h.Memories < MaxMemories)
+            if (h.Passive(Passives.Adaptation) > 0 && h.Samples < MaxSamples)
             {
-                h.Memories++;
-                Emit(BattleEventKind.Action, $"{h.Name}, {dead.Name} anısını yuttu (anı {h.Memories})", h.Id);
+                h.Samples++;
+                Emit(BattleEventKind.Action, $"{h.Name}, {dead.Name} için gen örneği aldı (örnek {h.Samples})", h.Id);
             }
-            var contract = h.Passive(Passives.Contract);
-            if (contract > 0 && dead.Team != h.Team)
+            var targetLock = h.Passive(Passives.TargetLock);
+            if (targetLock > 0 && dead.Team != h.Team)
             {
-                var bounty = h.MaxHp * contract;
+                var bounty = h.MaxHp * targetLock;
                 h.Shield += bounty;
-                Emit(BattleEventKind.Shield, $"{h.Name} sözleşme ödülü aldı: {bounty:0} kalkan", h, h, bounty);
+                Emit(BattleEventKind.Shield, $"{h.Name} hedef imha ödülü aldı: {bounty:0} kalkan", h, h, bounty);
             }
         }
     }

@@ -1,17 +1,35 @@
-# Combo Knight — Tasarım Dokümanı (v0.3)
+# Combo Knight — Tasarım Dokümanı (v0.4)
 
 > Durum: ilk prototip. Bu doküman yaşayan bir belgedir; kararlar değiştikçe güncellenir.
 
 ## 1. Özet
 
-Combo Knight, 2D karanlık fantastik bir **otomatik savaş (autobattler)** oyunudur. Oyuncu savaşı doğrudan
-yönetmez; karakterini **18 zırh parçası** ile kurar, savaş kendiliğinden oynar. Derinlik, parçaların
-birbiriyle oluşturduğu **gizli kombolardan** gelir. Sınıf seçilmez: "Nekromanser", "Barbar", "Suikastçı" gibi
-kimlikler takılan parçaların sınıf ve etiketlerinden **kendiliğinden ortaya çıkar**.
+Combo Knight (çalışma adı), 2D **fantastik bilim kurgu** bir **otomatik savaş (autobattler)** oyunudur. Oyuncu savaşı
+doğrudan yönetmez; karakterini **18 zırh parçası** ile kurar, savaş kendiliğinden oynar. Derinlik, parçaların
+birbiriyle oluşturduğu **gizli kombolardan** gelir. Sınıf seçilmez: "Dron Operatörü", "Kabuk Muhafızı", "Sürü Çobanı"
+gibi kimlikler takılan parçaların sınıf ve etiketlerinden **kendiliğinden ortaya çıkar**.
 
 Uzun vadede oyun **asenkron PvP** olacaktır (CATS benzeri): oyuncuların kurduğu yapılar sunucuya kaydedilir ve
 başka oyunculara rakip NPC olarak çıkar. Gerçek oyuncu yapısı yokken **arketip tabanlı üretilmiş NPC'ler** kullanılır.
 Şu anki öncelik: üretilmiş NPC'lere karşı savaş.
+
+### 1.1 Dünya: İkiz Gezegenler (Okan'ın özgün hikayesi)
+
+İleri gelecekte insanlık, birbirine yakın iki gezegene koloni gönderdi. Yüzyıllar içinde iki koloni bambaşka yönlere evrildi:
+
+- **Habitatçılar (yeşil gezegen):** Doğayla birlikte yaşamayı ve biyomühendisliği seçtiler. Bedenlerinde **klorofil**
+  taşırlar, hayvanları kendileri tasarlayıp onlarla birlikte yaşayabilecekleri şehirler kurdular; tüm yapıları ağaçlardan.
+- **Cyborglar (sanayi gezegeni):** Sanayi ve teknolojide ilerlediler; ama sağlık koşulları ve atmosfer yüzünden
+  bedenlerini implantlarla değiştirmek zorunda kaldılar. Şimdi yeşil gezegeni **kaynakları için** ele geçirmek istiyorlar.
+- **Oyuncu:** İki gezegene de uzak, **Dünya'dan gelen bir kaşif**. Keşif için geldi. Ne Habitatçıdır ne Cyborg;
+  bu yüzden iki tarafın parçalarını **aynı bedende karıştırabilen** tek kişidir. Organik ve mekanik parçaları
+  karıştırmak (**Melez**) hikayede de oyunda da en esnek yol.
+
+Hikayenin oyuna karşılığı:
+- **Zırh parçaları:** Habitatçı parçalar yetiştirilmiş organik dokulardır (`bio`), Cyborg parçalar implanttır (`mech`).
+- **Asenkron PvP:** Karşına çıkan başka oyuncuların kurulumları, gezegenlere düşen diğer kaşiflerin kayıtlarıdır.
+- **Taraf:** Tek tarafa yaslanmak taraf kombosunu açar (Habitatçı Uyumu / Cyborg Çekirdeği); iki tarafı aynı bölgede
+  karıştırmak Melez Doku'yu açar.
 
 ## 2. Teknik Temel
 
@@ -42,33 +60,33 @@ Bir bölgenin 3 slotu eşdeğerdir; parça tipi bölgeye uyuyorsa herhangi birin
 
 ### 3.2 Parça
 Her parçanın:
-- **Sınıfı** (5 ana stat): STR / GÜÇ, DEX / ÇEV (çeviklik), INT / ZEK (zekâ), Faith / İNA (inanç), Memory / HAF (hafıza)
-- **Etiketleri**: sınıflar arası kimlikler, bkz. 4.1 (`heavy`, `inquisitor`, `relic`, `dusk`, `devourer` …)
+- **Sınıfı** (5 ana stat): GÜÇ (Str), ÇEV (Dex), ZEK (Int), FOT (Photosynthesis / Fotosentez), SİM (Symbiosis / Simbiyoz)
+- **Kökeni**: `bio` (Habitatçı) ya da `mech` (Cyborg). Her parçada tam olarak biri var.
+- **Etiketleri**: sınıflar arası kimlikler, bkz. 4.1 (`carapace`, `hydraulic`, `drone`, `bloom`, `swarm` …)
 - **Statları** (seviye 1, Sıradan): Can, Güç, Büyü, Zırh, Büyü Direnci, Hız, Kritik
 - **Aktif yeteneği**: bekleme süreli, bir veya birden çok etkiden oluşur
-  (Hasar, İyileştirme, Kalkan, Zehir, Sersemletme, Minyon Çağırma, Kanama, İtiraf, Geciktirme, Hızlanma, Taklit)
+  (Hasar, İyileştirme, Kalkan, Zehir, Sersemletme, Minyon Çağırma, Kanama, Zayıf Nokta, Geciktirme, Hızlanma, Kopyalama)
 
 #### Neden 5 sınıf?
 Oyunda aksiyon yok; derinlik içerikten ve kombolardan geliyor. 3 slotlu bir bölgede 3 sınıfla "üçü farklı"
-yalnızca 1 ihtimaldi; 5 sınıfla **10 farklı üçlü** çıkıyor ve her biri ayrı bir gizli kombo. Her sınıfın oyun tarzı:
+yalnızca 1 ihtimaldi; 5 sınıfla **10 farklı üçlü** çıkıyor ve her biri ayrı bir gizli kombo.
 
-| Sınıf | Kısa | Ağırlıklı statlar | Oyun tarzı |
+| Sınıf | Kısa | Habitatçı tarafı (bio) | Cyborg tarafı (mech) |
 |---|---|---|---|
-| Güç (STR) | GÜÇ | Can, Güç, Zırh | Ön saf, ağır zırh, öfke, kanama |
-| Çeviklik (DEX) | ÇEV | Hız, Kritik, Güç | Zehir, menzil, kadim silahlar |
-| Zekâ (INT) | ZEK | Büyü, Büyü Direnci | Büyü, ölü çağırma, bozuk teknoloji |
-| İnanç (Faith) | İNA | Can, Büyü Direnci, Büyü | İyileştirme, kalkan, engizisyon |
-| Hafıza (Memory) | HAF | Büyü, Hız | Anı yutma, yankı çağırma, zamanı bükme |
+| Güç (Str) | GÜÇ | Kitin kabuk, yırtıcı pençe ve çene | Hidrolik kollar, pistonlar, hedefleme |
+| Çeviklik (Dex) | ÇEV | Avcı hayvan genleri, zehir bezleri, kamuflaj | Refleks implantları, bilek tüfeği, prototip silahlar |
+| Zekâ (Int) | ZEK | — | Dronlar, taretler, plazma, EMP ve hack (Cyborg tarafının kalbi) |
+| Fotosentez | FOT | Işıkla iyileşme, spor, kök ve odun, dikenli sarmaşık (Habitatçıların kalbi) | — |
+| Simbiyoz | SİM | Mühendislik ürünü hayvan yoldaşlar, gen örnekleme, feromon | — |
 
-`Memory` henüz kesinleşmedi (alternatifler: Will / İrade, Decay / Çürüme). Değiştirmek için: `PieceClass` enum'u,
-`PieceClassInfo` (adlar), `UiStyle.ClassColor` ve `data/*.json` içindeki `"Memory"` değerleri.
+Sınıf adlarını değiştirmek için: `PieceClass` enum'u, `PieceClassInfo` (adlar), `UiStyle.ClassColor` ve `data/*.json`.
 
 ### 3.3 Seviye ve nadirlik
 - **Karakter seviyesi** temel statları artırır.
 - **Parça seviyesi**: stat çarpanı `1 + 0.12 × (seviye − 1)`.
 - **Nadirlik** çarpanı: Sıradan 1.0 · Nadir Olmayan 1.15 · Nadir 1.35 · Destansı 1.6 · Efsanevi 2.0.
 - Ganimet **oyuncunun seviyesinde** düşer; nadirlik olasılığı seviyeyle hafifçe artar.
-- Hedef: sınıf başına ~30 benzersiz parça (şu an sınıf başına 12, toplam 60).
+- Hedef: sınıf başına ~30 benzersiz parça (şu an sınıf başına 12, toplam 60: 35 bio, 25 mech).
 
 ## 4. Gizli Kombolar ve Kodeks
 
@@ -80,59 +98,58 @@ Kombo koşul tipleri (veriyle tanımlanır):
 
 | Tip | Açıklama | Örnek |
 |---|---|---|
-| `RegionSameClass` | Bir bölgenin 3 slotu aynı sınıf. Her bölge 1 yığın. | Demir Duvar (3 STR) |
-| `RegionAllClasses` | Bir bölgede 3 farklı sınıf; `classes` verilirse tam o üçlü. | Üçlü Denge (GÜÇ+ÇEV+ZEK) |
-| `ClassTotal` | Toplamda N adet X sınıfı. | Dev (12 STR) |
-| `TagTotal` | Toplamda N adet X etiketi; her N kat 1 yığın. | Nekromanser (4 `undead`) |
-| `LimbSymmetry` | Sol/sağ uzuvların sınıf dağılımı aynı. | Ayna Simetrisi |
+| `RegionSameClass` | Bir bölgenin 3 slotu aynı sınıf. Her bölge 1 yığın. | Saf Kuvvet (3 GÜÇ) |
+| `RegionAllClasses` | Bir bölgede 3 farklı sınıf; `classes` verilirse tam o üçlü. | Öncü Asker (GÜÇ+ÇEV+ZEK) |
+| `RegionHasTags` | Bir bölgede `tags` listesindeki her etiket var. | Melez Doku (`bio` + `mech`) |
+| `ClassTotal` | Toplamda N adet X sınıfı. | Titan (12 GÜÇ) |
+| `TagTotal` | Toplamda N adet X etiketi; her N kat 1 yığın. | Dron Filosu (4 `drone`) |
+| `LimbSymmetry` | Sol/sağ uzuvların sınıf dağılımı aynı. | Simetrik Gövde |
 
-Kombolar stat bonusu (sabit / yüzde) ve **pasif** verir. Pasifler: `thorns`, `lifesteal`, `anticrowd`,
-`splash`, `minion_master`, `first_strike`, `regen`, `starting_minions`, ve Yeni Güneş temalı `cruelty`, `remembrance`,
-`dusk`, `overload`, `chrono`, `contract` (bkz. `src/Core/Combat/Passives.cs`).
+Kombolar stat bonusu (sabit / yüzde) ve **pasif** verir. Pasifler: `thorns`, `lifesteal`, `anticrowd`, `splash`,
+`minion_master`, `first_strike`, `regen`, `starting_minions`, `cruelty`, `adaptation`, `overgrowth`, `overclock`,
+`jam`, `target_lock` (bkz. `src/Core/Combat/Passives.cs`).
 
-Toplam 33 kombo: 5 "aynı üçlü" (her sınıf için bölge kombosu), 10 "farklı üçlü", 5 "toplam 12 parça", 12 etiket kombosu, 1 simetri.
+Toplam 37 kombo: 5 aynı üçlü, 10 farklı üçlü, 5 "toplam 12 parça", 3 taraf kombosu, 13 etiket kombosu, 1 simetri.
+Hiçbir kombo adı bir parça, yetenek ya da arketip adının içinde geçmez (test ediliyor), yoksa gizli kombo ekranda ele verilirdi.
 
 | Farklı üçlü | Kombo |
 |---|---|
-| GÜÇ+ÇEV+ZEK | Üçlü Denge |
-| GÜÇ+ÇEV+İNA | Haçlı |
-| GÜÇ+ÇEV+HAF | Kıdemli Paralı |
-| GÜÇ+ZEK+İNA | Sönen Şafak Şövalyesi |
-| GÜÇ+ZEK+HAF | Hatırlayan Kılıç |
-| GÜÇ+İNA+HAF | Şehit Anısı |
-| ÇEV+ZEK+İNA | Hac Yolcusu |
-| ÇEV+ZEK+HAF | Yıldız Sürgünü |
-| ÇEV+İNA+HAF | Sessiz Tanık |
-| ZEK+İNA+HAF | Kadim Kehanet |
+| GÜÇ+ÇEV+ZEK | Öncü Asker |
+| GÜÇ+ÇEV+FOT | Yaban Muhafızı |
+| GÜÇ+ÇEV+SİM | Sürü Lideri |
+| GÜÇ+ZEK+FOT | Biyomühendis |
+| GÜÇ+ZEK+SİM | Savaş Bineği |
+| GÜÇ+FOT+SİM | Orman Devi |
+| ÇEV+ZEK+FOT | Fotonik Ajan |
+| ÇEV+ZEK+SİM | Siber Avcı |
+| ÇEV+FOT+SİM | Orman Gölgesi |
+| ZEK+FOT+SİM | Gaia Zihni |
 
-### 4.1 Ortaya çıkan sınıflar (Diablo derinliği hedefi)
-- **Nekromanser**: `undead` parçalar → minyon çağırma + Nekromanser kombosu (savaşa iskeletlerle başlama).
-  Minyonlar en öne geçip efendisini korur, her tur çürür.
-- **Kalabalık karşıtı (Barbar)**: `berserk` parçalar → Kalabalık Kıran: sıçrama hasarı + düşman sayısı başına bonus.
-  Nekromansere karşı doğal sayaç.
-- **Kale Muhafızı**: `heavy` → yüksek zırh, Dikenli Deri (hasar yansıtma). Büyüye karşı zayıf.
-- **Zehirci**: zehir hasarı zırh ve kalkanı deler, Zehirli Kan ile can çalar.
-- **Büyücü**: büyü hasarı zırhı yok sayar (Büyü Direnci'ne bakar), Ark Ustası ile yenilenme.
+Taraf kombolar:
+- **Habitatçı Uyumu** (12 `bio`): +%10 can, her tur %1 yenilenme.
+- **Cyborg Çekirdeği** (12 `mech`): +%10 zırh, +%8 güç ve büyü gücü.
+- **Melez Doku** (bölgede `bio` + `mech`): bölge başına +%3 can, güç, büyü gücü ve +%2 hız (en fazla 6).
 
-Hedeflenen "taş-kağıt-makas": Zırh ↔ Büyü, Minyon ↔ Alan hasarı, Kalkan ↔ Zehir.
+### 4.1 Ortaya çıkan sınıflar
 
-### 4.2 Yeni Güneş temalı sınıflar
-Gene Wolfe'un *Yeni Güneş'in Kitabı* serisinin **temalarından** (sönen güneş, loncalar, hafıza, çürüyen kadim teknoloji,
-köksüzlük) beslenir; isim, karakter veya olay alınmaz. Sınıflar yine seçilmez, **etiketlerden** doğar ve etiketler
-sınıflar arasında paylaşılır (ör. `inquisitor` hem GÜÇ hem İNA parçalarında var).
-
-| Ortaya çıkan sınıf | Etiket (4 parça = 1 yığın) | Sınıflar | Mekanik |
+| Ortaya çıkan sınıf | Etiket | Taraf | Mekanik |
 |---|---|---|---|
-| Hakikat Arayıcı | `inquisitor` | GÜÇ + İNA | Kanama ve **İtiraf** (savunmayı düşürür); kanayan/zehirli hedefe +%30 hasar (`cruelty`) |
-| Hafıza Yiyici | `devourer` | HAF | **Taklit**: rakibin bir yeteneğini %75 güçte kopyalar; düşen her birim +%3 güç/büyü (`remembrance`, en fazla 10 anı) |
-| Sönük Güneş Rahibi | `dusk` | İNA | Işığı tüketerek iyileştirir; her iyileştirme/kalkan "karanlık" biriktirir, alan hasarı yığın başına +%10 (`dusk`) |
-| Kadim Teknoloji Avcısı | `relic` | ÇEV + ZEK | Çok güçlü ama **arıza** yapabilen silahlar (`chance` < 1); %25 ihtimalle yetenek tekrar ateşlenir (`overload`) |
-| Kökten Kopmuş | `exile` | HAF + ZEK + ÇEV | **Geciktirme/Hızlanma** ile zamanı büker; her yetenek öndeki düşmanı %15 geri iter (`chrono`) |
-| Lonca Askeri | `mercenary` | GÜÇ + ÇEV | Sözleşme: rakip kahramana +%5 hasar, düşen her düşman için kalkan (`contract`) |
-| Hacı | `pilgrim` | İNA | Kalkan, zırh, yenilenme (Hac Yemini) |
-| Yankı Ozanı | `echo` | HAF | Kısa ömürlü "yankı" minyonları (Yankı Korosu) |
+| Dron Operatörü | `drone` (4) | Cyborg, ZEK | Dron ve taret çağırır; Dron Filosu ile savaşa dronla başlar |
+| Hidrolik Ezici | `hydraulic` (4) | Cyborg, GÜÇ | Hidrolik Öfke: sıçrama hasarı, kalabalık başına bonus. Dron ve sürülere karşı doğal sayaç |
+| Plazma Teknisyeni | `plasma` | Cyborg, ZEK | Büyü hasarı zırhı yok sayar; Ağ Zihni (12 ZEK) ile nanit yenilenmesi |
+| Prototip Avcısı | `prototype` (4) | Cyborg, ÇEV + ZEK | Güçlü ama **arıza** yapabilen silahlar (`chance` < 1); %30 tekrar ateşleme (`overclock`) |
+| Sinyal Bozucu | `hack` (3) | Cyborg, ZEK + ÇEV | EMP ve sistem kilitleme; her yetenek öndeki düşmanı %15 geri iter (`jam`) |
+| Ödül Avcısı | `bounty` (4) | Cyborg, GÜÇ + ÇEV | Hedef Kilidi: rakip kahramana +%5 hasar, düşen her düşman için kalkan |
+| Kabuk Muhafızı | `carapace` (5) | Habitatçı, GÜÇ | Kitin zırh, Dikenli Kabuk (hasar yansıtma). Plazmaya karşı zayıf |
+| Zehir Avcısı | `toxin` (4) | Habitatçı, ÇEV | Zehir zırh ve kalkanı deler, Zehir Bezleri ile can çalar |
+| Diken Avcısı | `thorn` (4) | Habitatçı, GÜÇ + FOT | Kanama ve **zayıf nokta**; kanayan/zehirli hedefe +%35 hasar (`cruelty`) |
+| Spor Rahibi | `bloom` (4) | Habitatçı, FOT | Işıkla iyileştirir; her iyileştirme/kalkan spor biriktirir (en fazla 8), alan hasarı spor başına +%10 |
+| Kök Bekçisi | `root` (4) | Habitatçı, FOT | Kalkan, zırh, yenilenme (Kök Ağı) |
+| Sürü Çobanı | `swarm` (4) | Habitatçı, SİM | Kurt ve savaş böceği yoldaşlar |
+| Gen Örnekleyici | `adaptive` (4) | Habitatçı, SİM | Rakibin bir yeteneğini %75 güçte **kopyalar**; düşen her birim +%4 güç/büyü (en fazla 10) |
+| Feromon Dokuyucu | `pheromone` (4) | Habitatçı, SİM | Kokuyla rakibi şaşırtır ve yavaşlatır (`jam`) |
 
-Yeni etki tipleri: `Bleed` (fiziksel süreli hasar), `Expose` (İtiraf), `Delay` / `Haste` (gösterge), `Mimic` (taklit).
+Hedeflenen "taş-kağıt-makas": Zırh ↔ Plazma, Dron/Sürü ↔ Hidrolik alan hasarı, Kalkan ↔ Zehir/Kanama.
 Hasar ve diğer etkilerde `chance` < 1 "arıza" riskidir; sersemletmede isabet şansıdır.
 
 ## 5. Savaş Sistemi
@@ -144,7 +161,7 @@ Hasar ve diğer etkilerde `chance` < 1 "arıza" riskidir; sersemletmede isabet �
 - **Hasar**: `ham × 100 / (100 + savunma)`. Fiziksel → Zırh, büyü → Büyü Direnci. Kritik ×1.5. Kalkan önce emer.
 - **Hedefleme**: Ön düşman (minyonlar öndedir), rastgele, en düşük canlı, tüm düşmanlar, kendisi, en zayıf müttefik.
 - **Bitiş**: bir kahraman düşünce savaş biter (minyonları da yok olur).
-  200. hamleden sonra **Ölüm Sisi** artan hasar verir; 400 hamlede kalan can yüzdesi karar verir.
+  200. hamleden sonra **Zehirli Atmosfer** artan hasar verir; 400 hamlede kalan can yüzdesi karar verir.
 - Simülasyon **önceden tamamen hesaplanır**, arayüz olay günlüğünü (`BattleEvent`) oynatır.
   Bu, sunucuda doğrulama ve tekrar izleme için idealdir.
 
@@ -155,13 +172,15 @@ Hasar ve diğer etkilerde `chance` < 1 "arıza" riskidir; sersemletmede isabet �
 - `preferredTags` + `tagAffinity`: tercih edilen etiketli parçaların ağırlık çarpanı
 - `regionPurity`: bir bölgede ilk seçilen sınıfı tekrar seçme olasılığı (yüksekse bölge kombolarını kovalar)
 
-Mevcut arketipler (15): Barbar, Kale Muhafızı, Suikastçı, Zehirci, Nekromanser, Büyücü, Gezgin, Hakikat Arayıcı,
-Hafıza Yiyici, Sönük Güneş Rahibi, Kadim Teknoloji Avcısı, Kökten Kopmuş, Lonca Askeri, Hacı, Yankı Ozanı.
+Mevcut arketipler (17):
+- Cyborg: Hidrolik Ezici, Refleks Ajanı, Dron Operatörü, Plazma Teknisyeni, Prototip Avcısı, Sinyal Bozucu, Ödül Avcısı
+- Habitatçı: Kabuk Muhafızı, Zehir Avcısı, Diken Avcısı, Spor Rahibi, Kök Bekçisi, Gen Örnekleyici, Sürü Çobanı, Feromon Dokuyucu
+- Dünya'dan: Kaşif (tamamen rastgele), Melez (GÜÇ/ÇEV/ZEK, bio ve mech karışık)
 
-Denge ölçümü (v0.3, seviye 10, her eşleşme 60 savaş, ortalama kazanma %): Nekromanser 75, Yankı Ozanı 68,
-Lonca Askeri 64, Hafıza Yiyici 60, Barbar 58, Sönük Güneş Rahibi 53, Suikastçı 49, Kökten Kopmuş 46, Hacı 46,
-Büyücü 46, Kale Muhafızı 44, Hakikat Arayıcı 39, Kadim Teknoloji Avcısı 38, Zehirci 36, Gezgin 18.
-Gezgin'in düşük olması beklenen: rastgele sınıf karışımı neredeyse hiç kombo açmıyor.
+Denge ölçümü (v0.4, seviye 10, her eşleşme 60 savaş, ortalama kazanma %): Ödül Avcısı 67, Dron Operatörü 66,
+Plazma Teknisyeni 61, Hidrolik Ezici 55, Kabuk Muhafızı 54, Refleks Ajanı 52, Melez 52, Sürü Çobanı 52,
+Kök Bekçisi 51, Sinyal Bozucu 48, Feromon Dokuyucu 47, Zehir Avcısı 44, Gen Örnekleyici 43, Prototip Avcısı 40,
+Spor Rahibi 40, Diken Avcısı 34, Kaşif 18. Kaşif'in düşük olması beklenen: rastgele karışım neredeyse hiç kombo açmıyor.
 Üretici seed'lidir: aynı seed aynı rakibi verir.
 
 ## 7. Asenkron PvP Planı (henüz yok)
@@ -173,12 +192,13 @@ Gezgin'in düşük olması beklenen: rastgele sınıf karışımı neredeyse hi�
 
 ## 8. Mevcut Prototip
 
-Kilometre Taşı 2 (v0.3, 5 sınıf):
-- [x] 5 ana sınıf (GÜÇ, ÇEV, ZEK, İNA, HAF), sınıf başına 12 parça, toplam 60
-- [x] 10 farklı üçlü + her sınıfa aynı üçlü ve 12 parça kombosu, toplam 33 kombo
-- [x] Yeni Güneş temalı 8 etiket sınıfı, 6 yeni pasif, 5 yeni etki tipi, 15 arketip
+Kilometre Taşı 2 (v0.4, ikiz gezegenler ve 5 sınıf):
+- [x] 5 ana sınıf (GÜÇ, ÇEV, ZEK, FOT, SİM), sınıf başına 12 parça, toplam 60; her parça `bio` ya da `mech`
+- [x] 10 farklı üçlü, Habitatçı/Cyborg/Melez taraf kombosu, toplam 37 kombo
+- [x] 14 etiket sınıfı, 6 yeni pasif, 5 yeni etki tipi, 17 arketip
+- [x] Eski kayıttaki parçalar artık yoksa oyun yeni karakterle başlar (çökmez)
 - [x] Geliştirici argümanı: `--player=<arketip> --enemy=<arketip>` (savaş sahnesi)
-- [x] 32 birim testi
+- [x] 35 birim testi
 
 Kilometre Taşı 1:
 
@@ -193,10 +213,11 @@ Kilometre Taşı 1:
 
 1. **Envanter ve elle kuşanma** (sürükle-bırak), parça karşılaştırma.
 2. **Görseller**: karakter sprite'ı, savaş sahnesinde birimler, hasar sayıları, animasyon.
-3. **İçerik**: sınıf başına 30 parça; "ikili + tekli" bölge kombinasyonları (ör. 2 İNA + 1 GÜÇ).
-4. **Denge aracı**: arketip × arketip kazanma matrisini kalıcı bir araç yapmak (şu an elle ölçülüyor; Nekromanser ve Yankı Ozanı güçlü, Zehirci ve Kadim Teknoloji Avcısı zayıf).
-5. **Zindan ilerleyişi**: Darkest Dungeon tarzı oda/kat yapısı, ardışık savaşlar.
-6. **Sunucu**: yapı havuzu + eşleşme + doğrulama (ASP.NET Core, aynı Core DLL).
+3. **İçerik**: sınıf başına 30 parça; "ikili + tekli" bölge kombinasyonları (ör. 2 FOT + 1 GÜÇ); ZEK'e bio, FOT/SİM'e mech parçalar (ör. biyo-hesaplayıcı, güneş paneli implantı).
+4. **Denge aracı**: arketip × arketip kazanma matrisini kalıcı bir araç yapmak (şu an elle ölçülüyor; Ödül Avcısı ve Dron Operatörü güçlü, Diken Avcısı zayıf).
+5. **Keşif ilerleyişi**: iki gezegende bölge/kat yapısı, ardışık savaşlar; Habitatçı ve Cyborg tarafıyla ilişki.
+6. **Görsel dil**: ana menüdeki zindan kapısı ve meşale temasını ikiz gezegen temasına çevirmek; "Knight" yerine yeni oyun adı.
+7. **Sunucu**: yapı havuzu + eşleşme + doğrulama (ASP.NET Core, aynı Core DLL).
 
 ## 10. Proje Yapısı
 
