@@ -76,6 +76,20 @@ public partial class BattleScreen : Control
         RefreshAll();
         _ = DevArgs.Run(this, args =>
         {
+            // --player=dusk_priest --enemy=memory_eater: arketipleri elle seçip savaşı kurar (ekran görüntüsü/denge için).
+            var archs = _db.Archetypes.ToList();
+            int ArchIndex(string key) => args.FirstOrDefault(a => a.StartsWith(key))?.Split('=', 2)[1] is { } id ? archs.FindIndex(a => a.Id == id) : -1;
+            if (ArchIndex("--player=") is var pi and >= 0)
+            {
+                _playerArch.Select(pi);
+                _player = NewPlayer(archs[pi], 10);
+            }
+            if (ArchIndex("--enemy=") is var ei and >= 0)
+            {
+                _enemyArch.Select(ei + 1);
+                GenerateEnemy();
+            }
+            RefreshAll();
             if (args.Contains("--autofight"))
             {
                 _speed.Select(Speeds.Length - 1);

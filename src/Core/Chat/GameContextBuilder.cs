@@ -105,12 +105,7 @@ public static class GameContextBuilder
         return $"{def.Name} [{ClassName(def.Class)}, {RegionInfo.TurkishName(p.Rarity)}, Sv {p.Level}{ability}]";
     }
 
-    private static string ClassName(PieceClass c) => c switch
-    {
-        PieceClass.Str => "GÜÇ",
-        PieceClass.Agi => "ÇEVİKLİK",
-        _ => "ZEKA",
-    };
+    private static string ClassName(PieceClass c) => PieceClassInfo.TurkishName(c).ToUpperInvariant();
 
     private static string FormatStat(StatType s, double v) => s == StatType.Crit ? $"%{v * 100:0.#}" : $"{v:0.#}";
 }

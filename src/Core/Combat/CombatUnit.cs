@@ -14,6 +14,8 @@ public sealed class PoisonState
     public double PerTurn { get; set; }
     public int TurnsLeft { get; set; }
     public int SourceId { get; init; }
+    /// <summary>Kanama (fiziksel) mı, zehir mi? İkisi de zırhı deler; günlükte ve "cruelty" ile ayrışır.</summary>
+    public bool IsBleed { get; init; }
 }
 
 /// <summary>Savaş sırasındaki değişken durum. Karakterler ve minyonlar aynı sınıfı kullanır.</summary>
@@ -35,6 +37,13 @@ public sealed class CombatUnit
     public double Gauge { get; set; }
     public bool Stunned { get; set; }
     public List<PoisonState> Poisons { get; } = new();
+    /// <summary>"Zayıf nokta": savunmadaki azalma oranı ve kalan kendi turu.</summary>
+    public double Exposed { get; set; }
+    public int ExposedTurns { get; set; }
+    /// <summary>Gen Örnekleyici: toplanan gen örneği sayısı (savaşta düşen birimler).</summary>
+    public int Samples { get; set; }
+    /// <summary>Spor Patlaması: biriken spor yığını.</summary>
+    public int Spores { get; set; }
 
     public bool Alive => Hp > 0;
     public double MaxHp => Stats[StatType.MaxHp];

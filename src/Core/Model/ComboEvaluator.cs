@@ -38,7 +38,16 @@ public static class ComboEvaluator
                 return RegionInfo.All.Count(r =>
                 {
                     var cls = RegionClasses(build, db, r);
-                    return cls.All(x => x is not null) && cls.Distinct().Count() == RegionInfo.SlotsPerRegion;
+                    if (!cls.All(x => x is not null) || cls.Distinct().Count() != RegionInfo.SlotsPerRegion) return false;
+                    return c.Classes is not { Count: > 0 } set || (set.Count == cls.Length && cls.All(x => set.Contains(x!.Value)));
+                });
+
+            case ComboConditionType.RegionHasTags:
+                return c.Tags is not { Count: > 0 } tags ? 0 : RegionInfo.All.Count(r =>
+                {
+                    var defs = Enumerable.Range(0, RegionInfo.SlotsPerRegion)
+                        .Select(i => build.Get(new SlotId(r, i)) is { } p ? db.Def(p) : null).ToList();
+                    return tags.All(t => defs.Any(d => d is not null && d.Tags.Contains(t)));
                 });
 
             case ComboConditionType.ClassTotal:
@@ -47,7 +56,7 @@ public static class ComboEvaluator
             case ComboConditionType.TagTotal:
             {
                 var n = build.Equipped().Count(e => c.Tag is not null && db.Def(e.Piece).Tags.Contains(c.Tag));
-                // Count'un her katı bir yığın: 4 "undead" = 1, 8 "undead" = 2 ...
+                // Count'un her katı bir yığın: 4 "drone" = 1, 8 "drone" = 2 ...
                 return c.Count <= 0 ? 0 : n / c.Count;
             }
 

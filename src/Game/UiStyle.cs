@@ -8,8 +8,10 @@ public static class UiStyle
     public static Color ClassColor(PieceClass c) => c switch
     {
         PieceClass.Str => new Color("#a93226"),
-        PieceClass.Agi => new Color("#1e8449"),
-        _ => new Color("#2471a3"),
+        PieceClass.Dex => new Color("#ca6f1e"),
+        PieceClass.Int => new Color("#2471a3"),
+        PieceClass.Photosynthesis => new Color("#229954"),
+        _ => new Color("#7d3c98"),
     };
 
     public static Color RarityColor(Rarity r) => r switch
@@ -21,12 +23,7 @@ public static class UiStyle
         _ => new Color("#f5b041"),
     };
 
-    public static string ClassName(PieceClass c) => c switch
-    {
-        PieceClass.Str => "GÜÇ",
-        PieceClass.Agi => "ÇEV",
-        _ => "ZEK",
-    };
+    public static string ClassName(PieceClass c) => PieceClassInfo.ShortName(c);
 
     public static string StatName(StatType s) => s switch
     {
