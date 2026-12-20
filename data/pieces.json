@@ -1,6 +1,11 @@
 // Parça tanımları. Stats: seviye 1 / Sıradan değerleri (seviye ve nadirlik çarpanı uygulanır).
 // Part: Head | Torso | Arm | Leg  (Arm/Leg hem sol hem sağ bölgeye takılabilir)
-// Effect Kind: Damage | Heal | Shield | Poison | Stun | Summon
+// Class: Str | Dex | Int | Faith | Memory
+// Effect Kind: Damage | Heal | Shield | Poison | Stun | Summon | Bleed | Expose | Delay | Haste | Mimic
+//   Bleed: fiziksel süreli hasar · Expose: savunmayı Scale oranında düşürür (Duration tur)
+//   Delay/Haste: hamle göstergesini Scale × 1000 geri/ileri alır · Mimic: rakibin bir yeteneğini kopyalar
+//   chance < 1 olan hasar/etki "arıza" yapabilir (kadim teknoloji)
+// Etiketler: heavy berserk inquisitor mercenary · shadow poison ranged relic exile · undead arcane · dusk pilgrim · devourer echo
 // Target: FrontEnemy | RandomEnemy | LowestHpEnemy | AllEnemies | Self | LowestHpAlly
 [
   // ============================ STR ============================
@@ -38,41 +43,79 @@
     "ability": { "name": "Hücum", "cooldown": 3, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 1.2 } ] } },
 
-  // ============================ AGI ============================
-  { "id": "agi_hood", "name": "Gölge Başlık", "class": "Agi", "part": "Head", "tags": ["shadow"],
+  { "id": "str_interrogator_hood", "name": "Sorgucu Başlığı", "class": "Str", "part": "Head", "tags": ["inquisitor"],
+    "stats": { "MaxHp": 15, "Power": 3, "Armor": 1 },
+    "ability": { "name": "Soru", "cooldown": 4, "effects": [
+      { "kind": "Expose", "scale": 0.3, "duration": 3 },
+      { "kind": "Damage", "scaleStat": "Power", "scale": 1.0 } ] } },
+  { "id": "str_flaying_apron", "name": "Yüzücü Önlüğü", "class": "Str", "part": "Torso", "tags": ["inquisitor"],
+    "stats": { "MaxHp": 30, "Power": 4, "Armor": 2 },
+    "ability": { "name": "Deri Yüzme", "cooldown": 4, "effects": [
+      { "kind": "Damage", "scaleStat": "Power", "scale": 0.8 },
+      { "kind": "Bleed", "scaleStat": "Power", "scale": 0.7, "duration": 3 } ] } },
+  { "id": "str_guild_armband", "name": "Lonca Pazubendi", "class": "Str", "part": "Arm", "tags": ["mercenary"],
+    "stats": { "Power": 3, "Armor": 1 },
+    "ability": { "name": "Sözleşmeli Darbe", "cooldown": 3, "effects": [
+      { "kind": "Damage", "target": "LowestHpEnemy", "scaleStat": "Power", "scale": 1.4 } ] } },
+  { "id": "str_executioner_greaves", "name": "Cellat Tozluğu", "class": "Str", "part": "Leg", "tags": ["inquisitor", "mercenary"],
+    "stats": { "MaxHp": 20, "Power": 2, "Armor": 2 },
+    "ability": { "name": "Diz Çöktür", "cooldown": 4, "effects": [
+      { "kind": "Damage", "scaleStat": "Power", "scale": 0.9 },
+      { "kind": "Bleed", "scaleStat": "Power", "scale": 0.4, "duration": 2 } ] } },
+
+  // ============================ DEX ============================
+  { "id": "agi_hood", "name": "Gölge Başlık", "class": "Dex", "part": "Head", "tags": ["shadow"],
     "stats": { "Speed": 4, "Crit": 0.03 },
     "ability": { "name": "Zayıf Nokta", "cooldown": 3, "effects": [
       { "kind": "Damage", "target": "LowestHpEnemy", "scaleStat": "Power", "scale": 1.4 } ] } },
-  { "id": "agi_mask", "name": "Zehirci Maskesi", "class": "Agi", "part": "Head", "tags": ["poison"],
+  { "id": "agi_mask", "name": "Zehirci Maskesi", "class": "Dex", "part": "Head", "tags": ["poison"],
     "stats": { "Power": 2, "Speed": 2 },
     "ability": { "name": "Zehir Bulutu", "cooldown": 5, "effects": [
       { "kind": "Poison", "target": "AllEnemies", "scaleStat": "Power", "scale": 0.5, "duration": 3 } ] } },
-  { "id": "agi_leather", "name": "Deri Yelek", "class": "Agi", "part": "Torso", "tags": ["shadow"],
+  { "id": "agi_leather", "name": "Deri Yelek", "class": "Dex", "part": "Torso", "tags": ["shadow"],
     "stats": { "MaxHp": 20, "Speed": 6, "Crit": 0.02 },
     "ability": { "name": "Kaçınma", "cooldown": 4, "effects": [
       { "kind": "Shield", "target": "Self", "scaleStat": "Power", "scale": 1.0 } ] } },
-  { "id": "agi_bandolier", "name": "Hançer Kemeri", "class": "Agi", "part": "Torso", "tags": ["poison"],
+  { "id": "agi_bandolier", "name": "Hançer Kemeri", "class": "Dex", "part": "Torso", "tags": ["poison"],
     "stats": { "Power": 4, "Crit": 0.02 },
     "ability": { "name": "Hançer Yağmuru", "cooldown": 4, "effects": [
       { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Power", "scale": 0.6 } ] } },
-  { "id": "agi_dagger_sleeve", "name": "Hançer Kolluğu", "class": "Agi", "part": "Arm", "tags": ["poison"],
+  { "id": "agi_dagger_sleeve", "name": "Hançer Kolluğu", "class": "Dex", "part": "Arm", "tags": ["poison"],
     "stats": { "Power": 3, "Crit": 0.02 },
     "ability": { "name": "Zehirli Hançer", "cooldown": 3, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 0.8 },
       { "kind": "Poison", "scaleStat": "Power", "scale": 0.45, "duration": 3 } ] } },
-  { "id": "agi_bow_bracer", "name": "Okçu Kolluğu", "class": "Agi", "part": "Arm", "tags": ["ranged"],
+  { "id": "agi_bow_bracer", "name": "Okçu Kolluğu", "class": "Dex", "part": "Arm", "tags": ["ranged"],
     "stats": { "Power": 3, "Speed": 3 },
     "ability": { "name": "Nişanlı Atış", "cooldown": 2, "effects": [
       { "kind": "Damage", "target": "RandomEnemy", "scaleStat": "Power", "scale": 1.3 } ] } },
-  { "id": "agi_swift_boots", "name": "Rüzgar Çizmesi", "class": "Agi", "part": "Leg", "tags": ["shadow"],
+  { "id": "agi_swift_boots", "name": "Rüzgar Çizmesi", "class": "Dex", "part": "Leg", "tags": ["shadow"],
     "stats": { "Speed": 8 },
     "ability": { "name": "Ani Atılma", "cooldown": 2, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 1.1 } ] } },
-  { "id": "agi_trap_greaves", "name": "Tuzakçı Tozluk", "class": "Agi", "part": "Leg", "tags": ["ranged"],
+  { "id": "agi_trap_greaves", "name": "Tuzakçı Tozluk", "class": "Dex", "part": "Leg", "tags": ["ranged"],
     "stats": { "Power": 1, "Speed": 4 },
     "ability": { "name": "Kapan", "cooldown": 5, "effects": [
       { "kind": "Damage", "scaleStat": "Power", "scale": 0.6 },
       { "kind": "Stun", "chance": 0.5 } ] } },
+
+  { "id": "dex_cracked_lens", "name": "Çatlak Nişangâh", "class": "Dex", "part": "Head", "tags": ["relic"],
+    "stats": { "Power": 2, "Crit": 0.05 },
+    "ability": { "name": "Kadim Kilitlenme", "cooldown": 3, "effects": [
+      { "kind": "Damage", "target": "LowestHpEnemy", "scaleStat": "Power", "scale": 2.0, "chance": 0.7 } ] } },
+  { "id": "dex_contract_brigandine", "name": "Sözleşmeli Brigandin", "class": "Dex", "part": "Torso", "tags": ["mercenary"],
+    "stats": { "MaxHp": 20, "Power": 3, "Speed": 3 },
+    "ability": { "name": "Ödül Avı", "cooldown": 5, "effects": [
+      { "kind": "Damage", "scaleStat": "Power", "scale": 1.2 },
+      { "kind": "Haste", "target": "Self", "scale": 0.25 } ] } },
+  { "id": "dex_beam_pistol", "name": "Kadim Işın Tabancası", "class": "Dex", "part": "Arm", "tags": ["relic"],
+    "stats": { "Power": 4, "Crit": 0.02 },
+    "ability": { "name": "Işın Atışı", "cooldown": 3, "effects": [
+      { "kind": "Damage", "target": "RandomEnemy", "scaleStat": "Power", "scale": 2.4, "chance": 0.6 } ] } },
+  { "id": "dex_driftstep_boots", "name": "Kayık Adım Çizmesi", "class": "Dex", "part": "Leg", "tags": ["exile"],
+    "stats": { "Speed": 6, "Crit": 0.01 },
+    "ability": { "name": "Zaman Atlaması", "cooldown": 4, "effects": [
+      { "kind": "Haste", "target": "Self", "scale": 0.5 } ] } },
 
   // ============================ INT ============================
   { "id": "int_skull_crown", "name": "Kafatası Tacı", "class": "Int", "part": "Head", "tags": ["undead"],
@@ -107,5 +150,135 @@
   { "id": "int_mystic_sandals", "name": "Mistik Sandalet", "class": "Int", "part": "Leg", "tags": ["arcane"],
     "stats": { "Spell": 2, "Speed": 3, "Ward": 2 },
     "ability": { "name": "Şifa Işığı", "cooldown": 4, "effects": [
-      { "kind": "Heal", "target": "LowestHpAlly", "scaleStat": "Spell", "scale": 1.2 } ] } }
+      { "kind": "Heal", "target": "LowestHpAlly", "scaleStat": "Spell", "scale": 1.2 } ] } },
+  { "id": "int_starborn_crown", "name": "Yıldız Doğumlu Taç", "class": "Int", "part": "Head", "tags": ["exile"],
+    "stats": { "Spell": 4, "Ward": 2, "Speed": 2 },
+    "ability": { "name": "Saat Yavaşlatma", "cooldown": 5, "effects": [
+      { "kind": "Delay", "target": "AllEnemies", "scale": 0.25 },
+      { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Spell", "scale": 0.4 } ] } },
+  { "id": "int_failing_powerplate", "name": "Arızalı Güç Zırhı", "class": "Int", "part": "Torso", "tags": ["relic"],
+    "stats": { "MaxHp": 25, "Spell": 4, "Armor": 3 },
+    "ability": { "name": "Enerji Boşalması", "cooldown": 4, "effects": [
+      { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Spell", "scale": 1.3, "chance": 0.65 } ] } },
+  { "id": "int_hourglass_bangle", "name": "Kum Saati Bileziği", "class": "Int", "part": "Arm", "tags": ["exile"],
+    "stats": { "Spell": 3, "Ward": 1 },
+    "ability": { "name": "Geri Sar", "cooldown": 3, "effects": [
+      { "kind": "Damage", "scaleStat": "Spell", "scale": 0.9 },
+      { "kind": "Delay", "scale": 0.3 } ] } },
+  { "id": "int_servo_legs", "name": "Kadim Servo Bacak", "class": "Int", "part": "Leg", "tags": ["relic"],
+    "stats": { "MaxHp": 15, "Spell": 2, "Speed": 3 },
+    "ability": { "name": "Servo Tekmesi", "cooldown": 3, "effects": [
+      { "kind": "Damage", "scaleStat": "Spell", "scale": 1.6, "chance": 0.65 } ] } },
+  // ============================ FAITH (İnanç) ============================
+  // dusk: Sönük Güneş Rahibi (ışığı tüketerek iyileşir) · pilgrim: hacı, kalkan ve dayanıklılık · inquisitor: engizisyon
+  { "id": "fth_eclipse_halo", "name": "Tutulma Halesi", "class": "Faith", "part": "Head", "tags": ["dusk"],
+    "stats": { "Spell": 3, "Ward": 3, "MaxHp": 10 },
+    "ability": { "name": "Son Işık", "cooldown": 4, "effects": [
+      { "kind": "Heal", "target": "Self", "scaleStat": "Spell", "scale": 0.8 },
+      { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Spell", "scale": 0.4 } ] } },
+  { "id": "fth_pilgrim_cowl", "name": "Hacı Kukuletası", "class": "Faith", "part": "Head", "tags": ["pilgrim"],
+    "stats": { "MaxHp": 25, "Ward": 4 },
+    "ability": { "name": "Yemin", "cooldown": 4, "effects": [
+      { "kind": "Shield", "target": "Self", "scaleStat": "Spell", "scale": 1.4 } ] } },
+  { "id": "fth_inquisition_mask", "name": "Engizisyon Maskesi", "class": "Faith", "part": "Head", "tags": ["inquisitor"],
+    "stats": { "Power": 4, "Ward": 2 },
+    "ability": { "name": "İtiraf Et", "cooldown": 4, "effects": [
+      { "kind": "Expose", "scale": 0.35, "duration": 3 },
+      { "kind": "Damage", "scaleStat": "Power", "scale": 1.0 } ] } },
+  { "id": "fth_dying_sun_robe", "name": "Sönen Güneş Cübbesi", "class": "Faith", "part": "Torso", "tags": ["dusk"],
+    "stats": { "MaxHp": 20, "Spell": 5, "Ward": 3 },
+    "ability": { "name": "Güneşi Emmek", "cooldown": 4, "effects": [
+      { "kind": "Heal", "target": "LowestHpAlly", "scaleStat": "Spell", "scale": 1.3 } ] } },
+  { "id": "fth_votive_plate", "name": "Adak Zırhı", "class": "Faith", "part": "Torso", "tags": ["pilgrim"],
+    "stats": { "MaxHp": 35, "Armor": 4, "Ward": 4 },
+    "ability": { "name": "Kutsal Siper", "cooldown": 5, "effects": [
+      { "kind": "Shield", "target": "Self", "scaleStat": "Spell", "scale": 2.2 } ] } },
+  { "id": "fth_penance_shirt", "name": "Kefaret Gömleği", "class": "Faith", "part": "Torso", "tags": ["inquisitor"],
+    "stats": { "MaxHp": 25, "Power": 4, "Ward": 1 },
+    "ability": { "name": "Kefaret", "cooldown": 4, "effects": [
+      { "kind": "Bleed", "scaleStat": "Power", "scale": 0.65, "duration": 3 },
+      { "kind": "Heal", "target": "Self", "scaleStat": "Power", "scale": 0.4 } ] } },
+  { "id": "fth_red_sun_bracer", "name": "Kızıl Güneş Bileziği", "class": "Faith", "part": "Arm", "tags": ["dusk"],
+    "stats": { "Spell": 3, "Ward": 1 },
+    "ability": { "name": "Batan Güneş", "cooldown": 3, "effects": [
+      { "kind": "Damage", "target": "AllEnemies", "scaleStat": "Spell", "scale": 0.55 } ] } },
+  { "id": "fth_prayer_beads", "name": "Dua Tespihi", "class": "Faith", "part": "Arm", "tags": ["pilgrim"],
+    "stats": { "Spell": 2, "Ward": 2, "MaxHp": 10 },
+    "ability": { "name": "Dua", "cooldown": 3, "effects": [
+      { "kind": "Heal", "target": "Self", "scaleStat": "Spell", "scale": 0.6 },
+      { "kind": "Shield", "target": "Self", "scaleStat": "Spell", "scale": 0.5 } ] } },
+  { "id": "fth_thorned_scourge", "name": "Dikenli Kırbaç", "class": "Faith", "part": "Arm", "tags": ["inquisitor"],
+    "stats": { "Power": 4 },
+    "ability": { "name": "Kırbaç", "cooldown": 3, "effects": [
+      { "kind": "Damage", "scaleStat": "Power", "scale": 0.8 },
+      { "kind": "Bleed", "scaleStat": "Power", "scale": 0.55, "duration": 3 } ] } },
+  { "id": "fth_dusk_sandals", "name": "Gün Batımı Sandaleti", "class": "Faith", "part": "Leg", "tags": ["dusk"],
+    "stats": { "Spell": 2, "Speed": 2, "Ward": 2 },
+    "ability": { "name": "Alacakaranlık", "cooldown": 4, "effects": [
+      { "kind": "Heal", "target": "LowestHpAlly", "scaleStat": "Spell", "scale": 1.0 } ] } },
+  { "id": "fth_pilgrim_boots", "name": "Hac Yolu Çizmesi", "class": "Faith", "part": "Leg", "tags": ["pilgrim"],
+    "stats": { "MaxHp": 20, "Armor": 2, "Ward": 2 },
+    "ability": { "name": "Uzun Yol", "cooldown": 4, "effects": [
+      { "kind": "Shield", "target": "Self", "scaleStat": "Spell", "scale": 1.1 } ] } },
+  { "id": "fth_penitent_chains", "name": "Tövbe Zincirleri", "class": "Faith", "part": "Leg", "tags": ["inquisitor"],
+    "stats": { "MaxHp": 15, "Power": 2, "Armor": 1 },
+    "ability": { "name": "Zincire Vur", "cooldown": 5, "effects": [
+      { "kind": "Expose", "scale": 0.25, "duration": 2 },
+      { "kind": "Stun", "chance": 0.35 } ] } },
+
+  // ============================ MEMORY (Hafıza) ============================
+  // devourer: Hafıza Yiyici (ölülerin anısını yutar) · echo: yankı çağırır · exile: Kökten Kopmuş, zamanı büker
+  { "id": "mem_memory_eater_crown", "name": "Anı Yiyen Taç", "class": "Memory", "part": "Head", "tags": ["devourer"],
+    "stats": { "Spell": 4, "Crit": 0.02 },
+    "ability": { "name": "Anı Çal", "cooldown": 5, "initialCooldown": 2, "effects": [
+      { "kind": "Mimic" } ] } },
+  { "id": "mem_echo_mask", "name": "Yankı Maskesi", "class": "Memory", "part": "Head", "tags": ["echo"],
+    "stats": { "Spell": 3, "Speed": 2 },
+    "ability": { "name": "Yankı Çağır", "cooldown": 4, "initialCooldown": 1, "effects": [
+      { "kind": "Summon", "summon": { "name": "Yankı", "hpScale": 0.9, "powerScale": 0.3, "speed": 95, "count": 1, "maxAlive": 2 } } ] } },
+  { "id": "mem_rootless_diadem", "name": "Kökensiz Diadem", "class": "Memory", "part": "Head", "tags": ["exile"],
+    "stats": { "Spell": 3, "Speed": 3 },
+    "ability": { "name": "Anı Kayması", "cooldown": 3, "effects": [
+      { "kind": "Delay", "scale": 0.45 },
+      { "kind": "Damage", "scaleStat": "Spell", "scale": 0.6 } ] } },
+  { "id": "mem_mourning_cloak", "name": "Yas Pelerini", "class": "Memory", "part": "Torso", "tags": ["devourer"],
+    "stats": { "MaxHp": 20, "Spell": 4 },
+    "ability": { "name": "Hatıra Emme", "cooldown": 3, "effects": [
+      { "kind": "Damage", "scaleStat": "Spell", "scale": 1.0 },
+      { "kind": "Heal", "target": "Self", "scaleStat": "Spell", "scale": 0.5 } ] } },
+  { "id": "mem_choir_robe", "name": "Yankılar Cübbesi", "class": "Memory", "part": "Torso", "tags": ["echo"],
+    "stats": { "MaxHp": 15, "Spell": 4, "Ward": 2 },
+    "ability": { "name": "Yankı Korosu", "cooldown": 6, "initialCooldown": 2, "effects": [
+      { "kind": "Summon", "summon": { "name": "Yankı", "hpScale": 0.7, "powerScale": 0.25, "speed": 90, "count": 2, "maxAlive": 2 } } ] } },
+  { "id": "mem_wanderer_mantle", "name": "Göçmen Yıldız Pelerini", "class": "Memory", "part": "Torso", "tags": ["exile"],
+    "stats": { "MaxHp": 15, "Spell": 3, "Speed": 4 },
+    "ability": { "name": "Önceki An", "cooldown": 4, "effects": [
+      { "kind": "Haste", "target": "Self", "scale": 0.4 },
+      { "kind": "Damage", "target": "RandomEnemy", "scaleStat": "Spell", "scale": 1.0 } ] } },
+  { "id": "mem_recall_hook", "name": "Hatırlatma Kancası", "class": "Memory", "part": "Arm", "tags": ["devourer"],
+    "stats": { "Spell": 3, "Crit": 0.02 },
+    "ability": { "name": "Son Nefesi Topla", "cooldown": 3, "effects": [
+      { "kind": "Damage", "target": "LowestHpEnemy", "scaleStat": "Spell", "scale": 1.2 } ] } },
+  { "id": "mem_echo_wand", "name": "Yankı Değneği", "class": "Memory", "part": "Arm", "tags": ["echo"],
+    "stats": { "Spell": 3, "Speed": 1 },
+    "ability": { "name": "Çift Yankı", "cooldown": 3, "effects": [
+      { "kind": "Damage", "target": "RandomEnemy", "scaleStat": "Spell", "scale": 0.6 },
+      { "kind": "Damage", "target": "RandomEnemy", "scaleStat": "Spell", "scale": 0.6 } ] } },
+  { "id": "mem_time_seal", "name": "Zaman Mührü", "class": "Memory", "part": "Arm", "tags": ["exile"],
+    "stats": { "Spell": 2, "Speed": 2, "Ward": 1 },
+    "ability": { "name": "Mühürle", "cooldown": 3, "effects": [
+      { "kind": "Delay", "scale": 0.5 } ] } },
+  { "id": "mem_oblivion_boots", "name": "Unutuş Çizmesi", "class": "Memory", "part": "Leg", "tags": ["devourer"],
+    "stats": { "MaxHp": 15, "Spell": 2, "Speed": 2 },
+    "ability": { "name": "Unuttur", "cooldown": 4, "effects": [
+      { "kind": "Expose", "scale": 0.2, "duration": 2 },
+      { "kind": "Damage", "scaleStat": "Spell", "scale": 0.8 } ] } },
+  { "id": "mem_echo_steps", "name": "Yankı Adımları", "class": "Memory", "part": "Leg", "tags": ["echo"],
+    "stats": { "Speed": 5, "Spell": 1 },
+    "ability": { "name": "Geri Dönen Adım", "cooldown": 3, "effects": [
+      { "kind": "Haste", "target": "Self", "scale": 0.35 } ] } },
+  { "id": "mem_rootless_greaves", "name": "Kökensiz Tozluk", "class": "Memory", "part": "Leg", "tags": ["exile"],
+    "stats": { "MaxHp": 15, "Speed": 4, "Ward": 1 },
+    "ability": { "name": "Kayıp Saniye", "cooldown": 5, "effects": [
+      { "kind": "Delay", "target": "AllEnemies", "scale": 0.2 } ] } }
 ]

@@ -43,7 +43,7 @@ public class DataTests
     [Fact]
     public void Build_json_roundtrip()
     {
-        var b = TestData.Uniform(PieceClass.Agi);
+        var b = TestData.Uniform(PieceClass.Dex);
         var copy = CharacterBuild.FromJson(b.ToJson());
         Assert.Equal(b.ToJson(), copy.ToJson());
     }

@@ -38,7 +38,8 @@ public static class ComboEvaluator
                 return RegionInfo.All.Count(r =>
                 {
                     var cls = RegionClasses(build, db, r);
-                    return cls.All(x => x is not null) && cls.Distinct().Count() == RegionInfo.SlotsPerRegion;
+                    if (!cls.All(x => x is not null) || cls.Distinct().Count() != RegionInfo.SlotsPerRegion) return false;
+                    return c.Classes is not { Count: > 0 } set || (set.Count == cls.Length && cls.All(x => set.Contains(x!.Value)));
                 });
 
             case ComboConditionType.ClassTotal:

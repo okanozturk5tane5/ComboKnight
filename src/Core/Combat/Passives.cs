@@ -19,4 +19,20 @@ public static class Passives
     public const string Regen = "regen";
     /// <summary>Savaş başında Value adet minyon çağırır (nekro kombosu).</summary>
     public const string StartingMinions = "starting_minions";
+
+    // ---- Yeni Güneş temalı etiket kombolarının pasifleri ----
+
+    /// <summary>Hakikat Arayıcı: kanayan/zehirli hedeflere +Value hasar; kanama etkileri +Value güçlü.</summary>
+    public const string Cruelty = "cruelty";
+    /// <summary>Hafıza Yiyici: savaşta düşen her birim (dost/düşman, minyon dahil) +Value güç ve büyü gücü verir.</summary>
+    public const string Remembrance = "remembrance";
+    /// <summary>Sönük Güneş Rahibi: her iyileştirme/kalkan yeteneği bir "karanlık" yığını biriktirir;
+    /// alan hasarı yığın başına +Value artar.</summary>
+    public const string Dusk = "dusk";
+    /// <summary>Kadim Teknoloji Avcısı: yetenek Value olasılıkla bir kez daha ateşlenir (aşırı yük).</summary>
+    public const string Overload = "overload";
+    /// <summary>Kökten Kopmuş: her yetenek kullanımında öndeki düşmanın göstergesini Value × 1000 geri alır.</summary>
+    public const string Chrono = "chrono";
+    /// <summary>Lonca Askeri: sözleşmeli hedefe (rakip kahraman) +Value hasar; bir düşman düşünce azami canın Value oranında kalkan.</summary>
+    public const string Contract = "contract";
 }

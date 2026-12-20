@@ -11,7 +11,10 @@ public sealed record EffectDef
     public double Scale { get; init; } = 1.0;
     /// <summary>Zehir için tur sayısı.</summary>
     public int Duration { get; init; }
-    /// <summary>Sersemletme için olasılık (0..1).</summary>
+    /// <summary>
+    /// Etkinin gerçekleşme olasılığı (0..1). Sersemletmede isabet şansı; hasar ve diğer etkilerde
+    /// 1'den küçükse "arıza" riski (kadim teknoloji silahları).
+    /// </summary>
     public double Chance { get; init; } = 1.0;
     public SummonDef? Summon { get; init; }
 }
@@ -70,6 +73,8 @@ public sealed record ComboCondition
 {
     public ComboConditionType Type { get; init; }
     public PieceClass? Class { get; init; }
+    /// <summary>RegionAllClasses için: bölgedeki 3 sınıfın tam olarak bu küme olması gerekir.</summary>
+    public List<PieceClass>? Classes { get; init; }
     public string? Tag { get; init; }
     public int Count { get; init; }
 }

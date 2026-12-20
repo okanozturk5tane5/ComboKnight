@@ -1,7 +1,10 @@
 namespace ComboKnight.Core.Model;
 
-/// <summary>Parçanın sınıfı. Kombolar ve "sınıf kimliği" bunun üzerinden oluşur.</summary>
-public enum PieceClass { Str, Agi, Int }
+/// <summary>
+/// Parçanın ana stat sınıfı. Kombolar ve "sınıf kimliği" bunun üzerinden oluşur.
+/// Yeni bir sınıf eklemek ya da birini yeniden adlandırmak için: bu enum + <see cref="PieceClassInfo"/> + data/*.json.
+/// </summary>
+public enum PieceClass { Str, Dex, Int, Faith, Memory }
 
 /// <summary>Parçanın takılabildiği vücut tipi. Kol/bacak hem sol hem sağ bölgeye uyar.</summary>
 public enum BodyPart { Head, Torso, Arm, Leg }
@@ -17,13 +20,26 @@ public enum DamageType { Physical, Magic }
 
 public enum TargetRule { FrontEnemy, RandomEnemy, LowestHpEnemy, AllEnemies, Self, LowestHpAlly }
 
-public enum EffectKind { Damage, Heal, Shield, Poison, Stun, Summon }
+public enum EffectKind
+{
+    Damage, Heal, Shield, Poison, Stun, Summon,
+    /// <summary>Fiziksel süreli hasar (zehir gibi zırhı deler), "cruelty" pasifiyle güçlenir.</summary>
+    Bleed,
+    /// <summary>"İtiraf": hedefin Zırh ve Büyü Direnci'ni Duration tur boyunca Scale oranında düşürür.</summary>
+    Expose,
+    /// <summary>Hedefin hamle göstergesini Scale × 1000 kadar geri alır (zaman bükme).</summary>
+    Delay,
+    /// <summary>Hedefin hamle göstergesini Scale × 1000 kadar ileri alır.</summary>
+    Haste,
+    /// <summary>Rakip kahramanın rastgele bir yeteneğini kopyalayıp kendi statlarıyla kullanır (hafıza).</summary>
+    Mimic,
+}
 
 public enum ComboConditionType
 {
     /// <summary>Bir bölgedeki 3 slotun hepsi aynı sınıf (Class verilirse o sınıf). Her eşleşen bölge 1 yığın.</summary>
     RegionSameClass,
-    /// <summary>Bir bölgede 3 farklı sınıf. Her eşleşen bölge 1 yığın.</summary>
+    /// <summary>Bir bölgede 3 farklı sınıf (Classes verilirse tam olarak o üçlü). Her eşleşen bölge 1 yığın.</summary>
     RegionAllClasses,
     /// <summary>Toplam en az Count adet Class sınıfı parça.</summary>
     ClassTotal,
@@ -72,5 +88,29 @@ public static class RegionInfo
         Rarity.Rare => "Nadir",
         Rarity.Epic => "Destansı",
         _ => "Efsanevi",
+    };
+}
+
+/// <summary>Sınıf adları tek yerde: bir sınıfı yeniden adlandırmak için yalnızca burası ve JSON değişir.</summary>
+public static class PieceClassInfo
+{
+    public static readonly PieceClass[] All = Enum.GetValues<PieceClass>();
+
+    public static string ShortName(PieceClass c) => c switch
+    {
+        PieceClass.Str => "GÜÇ",
+        PieceClass.Dex => "ÇEV",
+        PieceClass.Int => "ZEK",
+        PieceClass.Faith => "İNA",
+        _ => "HAF",
+    };
+
+    public static string TurkishName(PieceClass c) => c switch
+    {
+        PieceClass.Str => "Güç",
+        PieceClass.Dex => "Çeviklik",
+        PieceClass.Int => "Zekâ",
+        PieceClass.Faith => "İnanç",
+        _ => "Hafıza",
     };
 }
